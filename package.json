@@ -11,7 +11,7 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "turbo run build --filter=docs^... && changeset publish",
+    "release": "turbo run build --filter=@micro-image/image --filter=@micro-image/utils && changeset publish",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage"
   },
