@@ -44,7 +44,29 @@ jobs:
           # the checkout sits on a merge commit; report the branch head instead
           BENCH_COMMIT: ${{ github.event.pull_request.head.sha }}
 
-      # On main: measure and append one point to the committed history.
+      # The history lives on its own branch, not on main: a push to main has to
+      # pass the ruleset's required checks, and a bot commit cannot. The ruleset
+      # covers main only, so GITHUB_TOKEN can push this branch. A missing branch
+      # starts a new history; any other ls-remote failure stops the job rather
+      # than risk replacing the real one with an empty file.
+      - name: Check out benchmark history
+        if: github.event_name == 'push'
+        run: |
+          dir="$RUNNER_TEMP/benchmark-history"
+          status=0
+          git ls-remote --exit-code --heads origin benchmark-history > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            git fetch --depth=1 origin benchmark-history
+            git worktree add --detach "$dir" FETCH_HEAD
+            cp "$dir/history.jsonl" apps/cache/benchmark/history.jsonl
+          elif [ "$status" -eq 2 ]; then
+            echo "no benchmark-history branch yet; starting a new history"
+            git worktree add --orphan -b benchmark-history "$dir"
+          else
+            exit "$status"
+          fi
+
+      # On main: measure and append one point to the history.
       - name: Proxy benchmark and record history
         if: github.event_name == 'push'
         run: npm run benchmark -w apps/cache -- --append-history
@@ -95,48 +117,24 @@ jobs:
           npm run bench -w apps/cache
           npm run bench -w packages/micro-image-image
 
-      # "[skip ci]" is load-bearing twice over. Without it this push retriggers
-      # the workflow, which appends another point, which pushes again. It also
-      # guarantees this commit never carries the Test and Benchmark checks, which
-      # is why the push has to bypass the ruleset on main rather than satisfy it.
-      #
-      # GITHUB_TOKEN cannot do that. It authenticates as the GitHub Actions
-      # integration, and a user-owned repository has no organization for that
-      # integration to belong to, so it cannot be named a bypass actor:
-      # the API rejects it with "Actor GitHub Actions integration must be part of
-      # the ruleset source or owner organization". The bypass is granted to a
-      # user instead, so the push must present that user's token.
+      # Main runs never overlap (the concurrency group above does not cancel
+      # them), so nothing else pushes this branch mid-run and a rejected push is
+      # a real fault to surface, not a race to retry. A push made with
+      # GITHUB_TOKEN starts no workflow run, so the commit needs no [skip ci].
       - name: Commit history point
         if: github.event_name == 'push'
-        env:
-          PUSH_TOKEN: ${{ secrets.BENCHMARK_PUSH_TOKEN }}
+        working-directory: ${{ runner.temp }}/benchmark-history
         run: |
-          if git diff --quiet -- apps/cache/benchmark/history.jsonl; then
+          cp "$GITHUB_WORKSPACE/apps/cache/benchmark/history.jsonl" history.jsonl
+          git add history.jsonl
+          if git diff --cached --quiet; then
             echo "no new history point to commit"
             exit 0
           fi
-          if [ -z "$PUSH_TOKEN" ]; then
-            echo "BENCHMARK_PUSH_TOKEN is unset; the ruleset on main would reject this push" >&2
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/cache/benchmark/history.jsonl
-          git commit -m "chore: record benchmark history point [skip ci]"
-          # actions/checkout leaves an Authorization header configured for
-          # github.com carrying GITHUB_TOKEN. It outranks credentials in the
-          # remote URL, so the token below is ignored unless the header goes
-          # first.
-          git config --local --unset-all http.https://github.com/.extraheader || true
-          git remote set-url origin \
-            "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          # another merge may have landed while this ran
-          for attempt in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            echo "push attempt $attempt failed, retrying"
-            sleep 5
-          done
-          exit 1
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore: record benchmark history point for ${GITHUB_SHA::7}"
+          git push origin HEAD:refs/heads/benchmark-history
 
       - name: Upload results
         if: always()

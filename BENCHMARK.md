@@ -67,16 +67,23 @@ the "before" numbers that make the case for the fixes.
 
 ## Performance over time
 
-`apps/cache/benchmark/history.jsonl` is an append-only record, one JSON object
-per line, committed to the repo. CI appends a point on every push to `main` and
-commits it back. Pull requests measure and report but record nothing, so the
-history follows `main` and stays linear.
+`history.jsonl` is an append-only record, one JSON object per line, kept on the
+`benchmark-history` branch rather than on `main`. CI appends a point on every
+push to `main` and commits it to that branch. Pull requests measure and report
+but record nothing, so the history follows `main` and stays linear.
+
+It lives off `main` because the ruleset on `main` requires the Test and
+Benchmark checks, which a bot commit never carries. The ruleset covers `main`
+only, so the workflow's own `GITHUB_TOKEN` can push the history branch, with no
+bypass and no personal token. If the branch is missing, the next `main` run
+starts a new one.
 
 ```sh
-npm run benchmark:history -w apps/cache              # terminal trend
+npm run benchmark:history -w apps/cache              # terminal trend, fetched from the branch
 npm run benchmark:history -w apps/cache -- --html    # standalone HTML report
 npm run benchmark:history -w apps/cache -- --limit 40
-npm run benchmark -w apps/cache -- --append-history  # record a point by hand
+npm run benchmark -w apps/cache -- --append-history  # append a point to a local, gitignored history.jsonl
+npm run benchmark:history -w apps/cache -- --file benchmark/history.jsonl  # read that local file
 ```
 
 ```
@@ -90,10 +97,6 @@ jpeg q60 -> 400w         ███▁▁      8.1 kB     -87.3%
 behavioural counts
 returned unprocessed     ███▁▁           1      3 → 1
 ```
-
-The commit that records a point uses `[skip ci]`. That is load-bearing: without
-it the push retriggers the workflow, which appends another point, which pushes
-again.
 
 ### Calibrated timings
 
@@ -202,7 +205,8 @@ one that recorded it.
 
 So there are two ways to apply a new method retroactively:
 
-1. **To points already recorded.** Read `history.jsonl`, take
+1. **To points already recorded.** Read `history.jsonl` from the
+   `benchmark-history` branch, take
    `scenarios[].samples`, and summarise them however the new method says. Works
    for every schema 2 point without re-running anything.
 2. **To commits recorded before schema 2, or to commits never benchmarked.**
@@ -221,14 +225,14 @@ explicitly.
 
 ## Where results are held
 
-|                 | What                                                   | Lifetime                     |
-| --------------- | ------------------------------------------------------ | ---------------------------- |
-| `history.jsonl` | one point per main commit, committed, with raw samples | permanent, append-only       |
-| `baseline.json` | pre-fix reference, committed                           | until deliberately refreshed |
-| `history.html`  | generated report, gitignored                           | regenerated on demand        |
-| `results.json`  | last local run, gitignored                             | overwritten every run        |
-| job summary     | markdown table on the PR                               | with the workflow run        |
-| artifact        | results and history from CI                            | GitHub's artifact retention  |
+|                 | What                                              | Lifetime                     |
+| --------------- | ------------------------------------------------- | ---------------------------- |
+| `history.jsonl` | one point per main commit, on `benchmark-history` | permanent, append-only       |
+| `baseline.json` | pre-fix reference, committed                      | until deliberately refreshed |
+| `history.html`  | generated report, gitignored                      | regenerated on demand        |
+| `results.json`  | last local run, gitignored                        | overwritten every run        |
+| job summary     | markdown table on the PR                          | with the workflow run        |
+| artifact        | results and history from CI                       | GitHub's artifact retention  |
 
 `baseline.json` answers "what did this specific change do". `history.jsonl`
 answers "how has this moved over time". The baseline is a fixed pre-fix

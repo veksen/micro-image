@@ -1,20 +1,24 @@
 /**
- * Renders the benchmark trend from history.jsonl.
+ * Renders the benchmark trend from history.jsonl on the benchmark-history branch.
  *
  * Run with:
  *   npm run benchmark:history -w apps/cache
  *   npm run benchmark:history -w apps/cache -- --html
  *   npm run benchmark:history -w apps/cache -- --limit 40
+ *   npm run benchmark:history -w apps/cache -- --file benchmark/history.jsonl
  */
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { spawnSync } from "child_process";
+import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
-const HISTORY = join(__dirname, "history.jsonl");
+const BRANCH = "benchmark-history";
 const HTML_OUT = join(__dirname, "history.html");
 
 const AS_HTML = process.argv.includes("--html");
 const limitArg = process.argv.indexOf("--limit");
 const LIMIT = limitArg > -1 ? Number(process.argv[limitArg + 1]) : 60;
+const fileArg = process.argv.indexOf("--file");
+const FILE = fileArg > -1 ? process.argv[fileArg + 1] : undefined;
 
 interface ScenarioEntry {
   name: string;
@@ -98,14 +102,33 @@ function kb(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} kB`;
 }
 
-function load(): Entry[] {
-  if (!existsSync(HISTORY)) {
-    console.error(`no history at ${HISTORY}`);
-    console.error("record the first point with:");
-    console.error("  npm run benchmark -w apps/cache -- --append-history");
+function git(args: string[]) {
+  return spawnSync("git", args, { cwd: __dirname, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+}
+
+/**
+ * CI appends to the branch on every push to main, so fetch it first. A failed
+ * fetch (offline) falls back to the last copy fetched.
+ */
+function readHistory(): string {
+  if (FILE) return readFileSync(FILE, "utf8");
+
+  const ref = `refs/remotes/origin/${BRANCH}`;
+  const fetch = git(["fetch", "--quiet", "origin", `+refs/heads/${BRANCH}:${ref}`]);
+  if (fetch.status !== 0) {
+    console.error(`could not fetch ${BRANCH}; using the last copy fetched`);
+  }
+  const show = git(["show", `${ref}:history.jsonl`]);
+  if (show.status !== 0) {
+    console.error(`no history on ${ref}`);
+    console.error(show.stderr.trim());
     process.exit(1);
   }
-  const entries = readFileSync(HISTORY, "utf8")
+  return show.stdout;
+}
+
+function load(): Entry[] {
+  const entries = readHistory()
     .split("\n")
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line) as Entry);
@@ -345,7 +368,7 @@ footer{margin-top:2rem;opacity:.7;font-size:12px}
 ${chart("Served bytes (kB) — deterministic", bytesSeries)}
 ${chart("Cold time, calibrated (1.00 = one reference sharp resize)", ratioSeries)}
 ${chart("Behavioural counts — each is an open bug", countSeries)}
-<footer>Generated from history.jsonl. Byte counts and behavioural counts reproduce; raw wall-clock does not, which is why cold time is shown as a ratio against a fixed calibration workload.</footer>`;
+<footer>Generated from history.jsonl on the benchmark-history branch. Byte counts and behavioural counts reproduce; raw wall-clock does not, which is why cold time is shown as a ratio against a fixed calibration workload.</footer>`;
 
   writeFileSync(HTML_OUT, html);
   console.log(`wrote ${HTML_OUT}`);
