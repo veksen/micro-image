@@ -6,9 +6,15 @@ name: Browser benchmark
 # go upstream more often. Every number it gates on depends on the markup, the
 # proxy and the pinned Chromium and sharp, not on the runner. Timings are left
 # out for that reason; the proxy Benchmark workflow reports them.
+#
+# A PR that regresses on purpose carries the bench:accepted label: the comment
+# still lists every regressed cell, and only the last step stops failing. Any
+# label change re-runs the whole job. Skipping it for other labels would leave a
+# "skipped" check, which counts as passing and replaces the red one.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -153,6 +159,12 @@ jobs:
 
       - name: Fail on regression
         if: steps.compare.outputs.regressed == 'true'
+        env:
+          ACCEPTED: ${{ contains(github.event.pull_request.labels.*.name, 'bench:accepted') }}
         run: |
+          if [ "$ACCEPTED" = true ]; then
+            echo "::warning::the PR regressed at least one cell; accepted by the bench:accepted label"
+            exit 0
+          fi
           echo "the PR regressed at least one cell; see the comparison above" >&2
           exit 1
