@@ -7,6 +7,14 @@ on:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
+# The repo's default token is read-only, so changesets got a 403 pushing
+# changeset-release/main.
+permissions:
+  # push the changeset-release/main branch
+  contents: write
+  # open the Version Packages pull request
+  pull-requests: write
+
 jobs:
   release:
     name: Release
@@ -33,8 +41,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Send a Slack notification if a publish happens
-        if: steps.changesets.outputs.published == 'true'
-        # You can do something when a publish happens.
-        run: my-slack-bot send-notification --message "A new version of ${GITHUB_REPOSITORY} was published!"
