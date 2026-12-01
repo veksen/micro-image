@@ -19,6 +19,7 @@ public/dist
 # benchmark output
 apps/cache/benchmark/results.json
 apps/cache/benchmark/history.html
+apps/cache/benchmark/history.jsonl
 apps/cache/benchmark/summary.md
 
 # coverage output
