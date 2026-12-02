@@ -43,7 +43,8 @@ Note: The image will always take 100% of the width of the parent, that's intende
 - `format`: the format to encode to — `jpg`, `jpeg`, `png`, `webp`, `avif` or `gif`. Omit it to
   keep the source format, or pass `original` to ask for that explicitly. Any other value is
   rejected with a 400.
-- `blur`: blur radius. Omit it for no blur.
+- `blur`: blur radius. Omit it for no blur. The micro-image proxy rounds it to a whole number
+  and clamps it to 1 to 50.
 
 ```js
 <Image

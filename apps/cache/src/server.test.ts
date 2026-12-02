@@ -7,6 +7,9 @@ import {
   parseCacheOptions,
   negotiateFormat,
   legacyBlurRadius,
+  maxBlur,
+  maxQuality,
+  maxWidth,
   resolveResponseMime,
   fallbackMime,
   avifQuality,
@@ -110,6 +113,29 @@ describe("parseCacheOptions", () => {
     // anything, so neither may key differently from omitting width entirely.
     for (const width of ["", "abc", "0", "-5"]) {
       expect(parseCacheOptions({ image: IMAGE, width }).width, `width=${width}`).toBeUndefined();
+    }
+  });
+
+  it("rounds width to the integer sharp's resize needs", () => {
+    expect(parseCacheOptions({ image: IMAGE, width: "10.5" }).width).toBe(11);
+    expect(parseCacheOptions({ image: IMAGE, width: "200.4" }).width).toBe(200);
+    // positive but below one still asks for an image, so it gets the smallest
+    expect(parseCacheOptions({ image: IMAGE, width: "0.2" }).width).toBe(1);
+  });
+
+  it("clamps width, quality and blur to their ranges instead of refusing them", () => {
+    expect(parseCacheOptions({ image: IMAGE, width: "1e9" }).width).toBe(maxWidth);
+    expect(parseCacheOptions({ image: IMAGE, quality: "500" }).quality).toBe(maxQuality);
+    expect(parseCacheOptions({ image: IMAGE, blur: "1000" }).blur).toBe(maxBlur);
+    expect(parseCacheOptions({ image: IMAGE, blur: "0.3" }).blur).toBe(1);
+    expect(parseCacheOptions({ image: IMAGE, blur: "4.6" }).blur).toBe(5);
+  });
+
+  it("treats non-numeric and non-positive values as absent for every numeric option", () => {
+    for (const value of ["", "abc", "0", "-5", "Infinity", "NaN"]) {
+      expect(
+        parseCacheOptions({ image: IMAGE, width: value, quality: value, blur: value })
+      ).toEqual({ width: undefined, quality: undefined, format: undefined, blur: undefined });
     }
   });
 
@@ -853,6 +879,38 @@ describe("GET /cache — source cache", () => {
     expect(a.statusCode).toBeGreaterThanOrEqual(500);
     expect(origin.hits["/cat.jpg"]).toBe(2);
     expect(sourceCacheBytes()).toBe(0);
+  });
+});
+
+describe("GET /cache — parameter limits", () => {
+  it("resizes a fractional width instead of caching the original under it", async () => {
+    countResponseMisses();
+    const jpeg = await makeJpeg({ width: 400, height: 300, quality: 80 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const fractional = await get({ image: `${origin.url}/cat.jpg`, width: "10.5" });
+    await get({ image: `${origin.url}/cat.jpg`, width: "11" });
+
+    expect((await sharp(fractional.rawPayload).metadata()).width).toBe(11);
+    // one entry for both spellings
+    expect(origin.hits["/cat.jpg"]).toBe(1);
+  });
+
+  it("serves an over-the-cap blur from the capped entry", async () => {
+    countResponseMisses();
+    const jpeg = await makeJpeg({ width: 400, height: 300, quality: 80 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const capped = await get({
+      image: `${origin.url}/cat.jpg`,
+      width: "200",
+      blur: String(maxBlur),
+    });
+    const huge = await get({ image: `${origin.url}/cat.jpg`, width: "200", blur: "1000" });
+
+    expect(huge.statusCode).toBe(200);
+    expect(Buffer.compare(huge.rawPayload, capped.rawPayload)).toBe(0);
+    expect(origin.hits["/cat.jpg"]).toBe(1);
   });
 });
 
