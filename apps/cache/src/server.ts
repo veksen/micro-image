@@ -45,38 +45,55 @@ export interface CacheOptions {
   blur?: number;
 }
 
-/** Anything unusable becomes undefined, which `buildId` omits. */
-function positiveNumber(value?: string): number | undefined {
+/**
+ * Every numeric option is clamped to a whole number in a range rather than
+ * refused. A value the encoder would treat the same as another collapses onto it
+ * here, before `buildId`, so `width=200.4` and `width=200` share one cache entry,
+ * and the range bounds how many entries one source can mint.
+ *
+ * Anything that is not a positive number becomes undefined, which `buildId`
+ * omits, so `?width=abc` keys and behaves exactly like no width at all.
+ */
+function clampedInteger(value: string | undefined, min: number, max: number): number | undefined {
   if (value === undefined) {
     return undefined;
   }
 
   const parsed = Number(value);
 
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return undefined;
+  }
+
+  return Math.min(max, Math.max(min, Math.round(parsed)));
 }
+
+/**
+ * The widest variant the proxy will produce. sharp's `resize` also needs an
+ * integer: `width=10.5` used to throw, and the failure path cached the full
+ * original under that key.
+ *
+ * `<Image>` asks for at most 1900. 4096 leaves room to raise that ceiling (ADR
+ * 0003) and covers a 2048px slot at 2x. Wider requests get the 4096 variant,
+ * which `withoutEnlargement` already caps at the source width.
+ */
+export const maxWidth = 4096;
 
 /** Encoder quality is a hint, so out-of-range values clamp rather than fail. */
 export const minQuality = 1;
 export const maxQuality = 100;
 
-function parseQuality(value?: string): number | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  const parsed = Number(value);
-
-  if (!Number.isFinite(parsed)) {
-    return undefined;
-  }
-
-  return Math.min(maxQuality, Math.max(minQuality, Math.round(parsed)));
-}
-
-/** sharp rejects a blur sigma outside this range. */
-const minBlur = 0.3;
-const maxBlur = 1000;
+/**
+ * Blur sigma. libvips' Gaussian kernel grows with sigma, so cost does too, and
+ * not linearly. On a 2000x1500 JPEG (linux-x64, one thread): sigma 50 takes
+ * 0.25 s of CPU, 200 takes 1.0 s, 300 takes 31 s and 1000 takes 154 s. The old
+ * cap was sharp's own 1000, which let one GET pin the CPU for minutes.
+ *
+ * `<Image>` sends 5 for its placeholder and the legacy boolean maps to 10, so
+ * 50 is far above any real use and far below the cliff.
+ */
+export const minBlur = 1;
+export const maxBlur = 50;
 
 function parseBlur(value?: string): number | undefined {
   // The published client still sends the legacy boolean.
@@ -84,9 +101,7 @@ function parseBlur(value?: string): number | undefined {
     return legacyBlurRadius;
   }
 
-  const parsed = positiveNumber(value);
-
-  return parsed === undefined ? undefined : Math.min(maxBlur, Math.max(minBlur, parsed));
+  return clampedInteger(value, minBlur, maxBlur);
 }
 
 /**
@@ -101,8 +116,8 @@ function parseBlur(value?: string): number | undefined {
  */
 export function parseCacheOptions(query: CacheQuerystring): CacheOptions {
   return {
-    width: positiveNumber(query.width),
-    quality: parseQuality(query.quality),
+    width: clampedInteger(query.width, 1, maxWidth),
+    quality: clampedInteger(query.quality, minQuality, maxQuality),
     format: query.format ? query.format.toLowerCase() : undefined,
     blur: parseBlur(query.blur),
   };
