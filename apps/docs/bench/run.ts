@@ -386,6 +386,14 @@ async function load(
     await context.close();
     throw new NoSuchPage();
   }
+  // networkidle can fire before the eager image has a source: the shipped
+  // component sets its srcset after hydration, with no request in between, and
+  // on a slow run that gap outlasts networkidle's 500 ms. The scroll would then
+  // claim the fetch and the LCP. With no source at all, `complete` is true.
+  await page.waitForFunction(() => {
+    const img = document.querySelector<HTMLImageElement>("[data-bench-index='0'] img");
+    return img !== null && (img.hasAttribute("src") || img.hasAttribute("srcset")) && img.complete;
+  });
   // before scrolling, which ends LCP and would add the lazy images to it
   const { lcp, cls } = await paintMetrics(page);
 
