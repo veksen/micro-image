@@ -9,6 +9,7 @@ import {
   legacyBlurRadius,
   maxBlur,
   maxQuality,
+  maxHeight,
   maxWidth,
   resolveResponseMime,
   fallbackMime,
@@ -911,6 +912,19 @@ describe("GET /cache — parameter limits", () => {
     expect(huge.statusCode).toBe(200);
     expect(Buffer.compare(huge.rawPayload, capped.rawPayload)).toBe(0);
     expect(origin.hits["/cat.jpg"]).toBe(1);
+  });
+
+  it("fits every output inside the size box, with or without a width", async () => {
+    countResponseMisses();
+    const tall = await makeJpeg({ width: 100, height: 5000, quality: 80 });
+    origin = await startOrigin({ "/tall.jpg": { body: tall, contentType: "image/jpeg" } });
+
+    const widthed = await get({ image: `${origin.url}/tall.jpg`, width: String(maxWidth) });
+    const bare = await get({ image: `${origin.url}/tall.jpg` });
+
+    for (const res of [widthed, bare]) {
+      expect((await sharp(res.rawPayload).metadata()).height).toBe(maxHeight);
+    }
   });
 });
 

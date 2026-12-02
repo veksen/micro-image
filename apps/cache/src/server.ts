@@ -79,6 +79,20 @@ function clampedInteger(value: string | undefined, min: number, max: number): nu
  */
 export const maxWidth = 4096;
 
+/**
+ * Every output fits inside `maxWidth` x `maxHeight`, whatever the request.
+ *
+ * The width cap alone bounds nothing for a tall source, and a request with no
+ * width encoded the whole source. Encode cost scales with output area, and an
+ * AVIF encode cannot be interrupted: sharp's `timeout()` is checked while libvips
+ * produces pixels, and aom encodes after they are all produced. Measured on
+ * linux-x64, one thread, AVIF quality 50, effort 3, on noise as the worst case:
+ * a 4096x16384 source (29 MB, under the upstream cap) at width=4096 took 21 s,
+ * and ran to the end with a 10 s timeout set. Inside the box, the worst AVIF is a
+ * 4096x4096 noise source at 4.9 s; a sigma-50 blur at that size takes 1.6 s.
+ */
+export const maxHeight = 4096;
+
 /** Encoder quality is a hint, so out-of-range values clamp rather than fail. */
 export const minQuality = 1;
 export const maxQuality = 100;
@@ -348,9 +362,13 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
 export function compress(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
   let sharpImage = sharp(buffer, options.noOpProfile ? { ignoreIcc: true } : {});
 
-  if (options.width) {
-    sharpImage = sharpImage.resize({ width: options.width, withoutEnlargement: true });
-  }
+  // Always bounded, even with no width. See `maxHeight`.
+  sharpImage = sharpImage.resize({
+    width: options.width ?? maxWidth,
+    height: maxHeight,
+    fit: "inside",
+    withoutEnlargement: true,
+  });
 
   if (options.blur) {
     sharpImage = sharpImage.blur(options.blur);
