@@ -116,4 +116,4 @@ Those loops were not kept as scripts. Each tool prints `bytes cpu_ms wall_ms` (o
 
 ## Feeds
 
-The Rust compression prototype that follows this research.
+- #103: the Rust compression prototype (`apps/cache/native`) built on these crates.
