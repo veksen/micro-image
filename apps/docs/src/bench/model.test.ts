@@ -52,6 +52,19 @@ describe("parseImageFetch", () => {
     expect(parseImageFetch(url)).toEqual({ index: 0, width: 1920, placeholder: false });
   });
 
+  it("reads an imgproxy url, and its blurred stand-in as a placeholder", () => {
+    const source = Buffer.from(SRC).toString("base64url");
+
+    expect(parseImageFetch(`http://localhost:8080/insecure/w:828/q:75/${source}.jpg`)).toEqual({
+      index: 3,
+      width: 828,
+      placeholder: false,
+    });
+    expect(
+      parseImageFetch(`http://localhost:8080/insecure/w:500/bl:5/${source}.jpg`)?.placeholder
+    ).toBe(true);
+  });
+
   it("marks the shipped component's blurred stand-in as a placeholder", () => {
     const url = `${PROXY}?image=${encodeURIComponent(SRC)}&width=500&quality=75&blur=5`;
 
