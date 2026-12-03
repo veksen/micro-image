@@ -38,11 +38,13 @@ Note: The image will always take 100% of the width of the parent, that's intende
 
 - `quality`: encoder quality, 1 to 100. Values outside the range are clamped. With the micro-image
   proxy, omit it to let the proxy choose per output format: 75 for JPEG and WebP, 50 for AVIF.
-  With ipx and imgproxy, `<Image>` sends 75 when you do not set one.
+  With imgproxy, omit it to use the server's `IMGPROXY_QUALITY` and `IMGPROXY_FORMAT_QUALITY`.
+  With ipx, `<Image>` sends 75 when you do not set one.
   Applies to JPEG, WebP and AVIF output; PNG and GIF stay lossless.
 - `format`: the format to encode to — `jpg`, `jpeg`, `png`, `webp`, `avif` or `gif`. Omit it to
   keep the source format, or pass `original` to ask for that explicitly. Any other value is
-  rejected with a 400.
+  rejected with a 400. With imgproxy, omitting it lets the server pick AVIF or WebP from the
+  browser's `Accept` header (see [imgproxy](#imgproxy)); setting it forces that format.
 - `blur`: blur radius. Omit it for no blur. The micro-image proxy rounds it to a whole number
   and clamps it to 1 to 50.
 
@@ -78,6 +80,21 @@ function App() {
   );
 }
 ```
+
+### imgproxy
+
+`<Image>` leaves the format and quality out of imgproxy URLs, so the server chooses both. Run
+imgproxy with these variables to serve AVIF and WebP:
+
+```sh
+IMGPROXY_AUTO_AVIF=true
+IMGPROXY_AUTO_WEBP=true
+IMGPROXY_FORMAT_QUALITY=avif=50
+```
+
+Without them, imgproxy keeps the source format: a JPEG source stays JPEG, at `IMGPROXY_QUALITY`
+(80 by default). The URLs are unsigned, so the server must run with no `IMGPROXY_KEY` and no
+`IMGPROXY_SALT`. A CDN in front of imgproxy has to include `Accept` in its cache key.
 
 ## Limitations
 
