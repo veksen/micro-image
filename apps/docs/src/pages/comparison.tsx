@@ -156,7 +156,7 @@ export default function Comparison() {
           Both tables below use the benchmark photo and take next/image&apos;s shipped files as the
           anchor. SSIMULACRA2 runs from 0 to 100; higher is closer to the original.
         </p>
-        <p className="font-medium">Same SSIMULACRA2 score: bytes each needs</p>
+        <p className="font-medium">Same SSIMULACRA2 score: bytes each needs (lower is better)</p>
         <Table
           head={[
             "Width",
@@ -179,7 +179,7 @@ export default function Comparison() {
             ["256w", "5.5 KB at 76.0", "5.4 KB (0.98×)", "5.7 KB at 73.3", "4.5 KB (0.79×)"],
           ]}
         />
-        <p className="font-medium">Same bytes: SSIMULACRA2 score each reaches</p>
+        <p className="font-medium">Same bytes: SSIMULACRA2 score each reaches (higher is better)</p>
         <Table
           head={[
             "Width",
