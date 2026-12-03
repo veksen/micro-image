@@ -1,0 +1,6 @@
+hero_400 sharp(adaptive) 170945 10.4 13.5 | fast 172896 0.7 0.7 | balanced 173796 17.4 17.7 | high 172047 37.4 37.6 |
+hero_1200 sharp(adaptive) 1237196 62.6 62.3 | fast 1317528 5.4 5.4 | balanced 1247711 134.3 134.4 | high 1229816 320.2 320.5 |
+portrait-alpha_400 sharp(adaptive) 423183 18.9 18.7 | fast 425357 1.4 1.4 | balanced 426315 41.2 41.2 | high 423750 81.5 81.6 |
+portrait-alpha_1200 sharp(adaptive) 2459557 155.5 155.0 | fast 2817269 13.6 13.6 | balanced 2475888 317.0 317.7 | high 2421557 897.3 899.9 |
+fixture_400 sharp(adaptive) 186923 7.8 7.6 | fast 188599 0.5 0.5 | balanced 191804 12.5 12.5 | high 191525 14.2 14.3 |
+fixture_1200 sharp(adaptive) 1529517 58.5 58.2 | fast 1669178 4.8 4.8 | balanced 1535892 135.8 136.0 | high 1534122 157.9 158.3 |

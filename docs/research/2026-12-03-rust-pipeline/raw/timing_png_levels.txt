@@ -1,0 +1,6 @@
+level1   bytes +5.1%..+21.9%  cpu 0.27..0.39x  fail  per-ref bytes +10.3% +14.4% +10.6% +21.9% +5.1% +10.1%
+level2   bytes +6.3%..+9.8%  cpu 0.36..0.47x  fail  per-ref bytes +7.2% +7.7% +6.3% +9.8% +7.6% +7.9%
+level3   bytes +3.8%..+5.5%  cpu 0.60..0.84x  fail  per-ref bytes +4.8% +4.5% +3.8% +5.5% +5.3% +3.8%
+level4   bytes +2.7%..+4.9%  cpu 0.65..0.95x  fail  per-ref bytes +4.1% +4.2% +2.7% +4.9% +3.8% +2.9%
+level5   bytes +1.5%..+3.4%  cpu 0.91..1.36x  fail  per-ref bytes +3.3% +3.0% +1.9% +3.4% +3.1% +1.5%
+level6   bytes +0.4%..+2.6%  cpu 1.58..2.37x  fail  per-ref bytes +1.7% +0.8% +0.7% +0.7% +2.6% +0.4%

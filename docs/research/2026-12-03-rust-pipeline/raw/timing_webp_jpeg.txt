@@ -1,0 +1,22 @@
+jpeg hero_400        shipped   14370B    5.9ms | mozjpegrs interp     14141B  -1.6% q76    3.7ms 0.63x
+jpeg hero_1200       shipped   92390B   39.4ms | mozjpegrs interp     93894B  +1.6% q76   28.8ms 0.73x
+jpeg neom_400        shipped   14394B    6.1ms | mozjpegrs interp     14156B  -1.7% q76    3.8ms 0.62x
+jpeg neom_1200       shipped   92711B   39.6ms | mozjpegrs interp     94081B  +1.5% q76   29.5ms 0.74x
+jpeg portrait_400    shipped   28801B   11.2ms | mozjpegrs interp     29244B  +1.5% q76    8.2ms 0.73x
+jpeg portrait_1200   shipped  206794B   73.8ms | mozjpegrs interp    211860B  +2.4% q75   56.9ms 0.77x
+jpeg fixture_400     shipped    9032B    4.8ms | mozjpegrs interp      8534B  -5.5% q76    2.2ms 0.46x
+jpeg fixture_1200    shipped   49062B   27.8ms | mozjpegrs interp     48117B  -1.9% q76   18.6ms 0.67x
+jpeg hero-p3_400     shipped   14365B    5.9ms | mozjpegrs interp     14153B  -1.5% q76    3.8ms 0.64x
+jpeg hero-p3_1200    shipped   92670B   39.4ms | mozjpegrs interp     93962B  +1.4% q76   28.9ms 0.73x
+jpeg mozjpegrs: bytes median +1.4% [-5.5%,+2.4%]  cpu ratio median 0.73x [0.46,0.77]
+webp hero_400        shipped   11586B    9.3ms | zenwebp interp     11697B  +1.0% q75   10.6ms 1.14x
+webp hero_1200       shipped   75750B   65.8ms | zenwebp interp     72032B  -4.9% q70   83.6ms 1.27x
+webp neom_400        shipped   11670B    8.7ms | zenwebp interp     11384B  -2.5% q73   10.4ms 1.20x
+webp neom_1200       shipped   76760B   66.0ms | zenwebp interp     73540B  -4.2% q70   85.7ms 1.30x
+webp portrait_400    shipped   25600B   16.1ms | zenwebp interp     24552B  -4.1% q70   19.7ms 1.22x
+webp portrait_1200   shipped  154904B  115.0ms | zenwebp interp    143919B  -7.1% q69  149.7ms 1.30x
+webp fixture_400     shipped    5774B    7.6ms | zenwebp interp      5858B  +1.5% q70    9.2ms 1.21x
+webp fixture_1200    shipped   28696B   55.1ms | zenwebp interp     27015B  -5.9% q73   75.0ms 1.36x
+webp hero-p3_400     shipped   11488B    9.0ms | zenwebp interp     11316B  -1.5% q73   10.4ms 1.16x
+webp hero-p3_1200    shipped   75408B   66.1ms | zenwebp interp     71894B  -4.7% q70   84.2ms 1.27x
+webp zenwebp: bytes median -4.1% [-7.1%,+1.5%]  cpu ratio median 1.27x [1.14,1.36]

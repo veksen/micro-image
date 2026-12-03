@@ -1,0 +1,252 @@
+[
+  {
+    "ref": "hero_400",
+    "shipped": {
+      "bytes": 7473,
+      "ssim2": 68.49,
+      "ba": 3.8584,
+      "bp": 1.5739
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 8507,
+      "ssim2": 66.83,
+      "ba": 3.4853,
+      "bp": 1.5714,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 63,
+      "bytes": 8266,
+      "ssim2": 66.522,
+      "ba": 3.9037,
+      "bp": 1.5785,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero_1200",
+    "shipped": {
+      "bytes": 52513,
+      "ssim2": 65.999,
+      "ba": 4.0271,
+      "bp": 1.4458
+    },
+    "ravif-s8-8b": {
+      "q": 67,
+      "bytes": 59328,
+      "ssim2": 63.098,
+      "ba": 3.453,
+      "bp": 1.4314,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 67,
+      "bytes": 58887,
+      "ssim2": 63.197,
+      "ba": 3.5232,
+      "bp": 1.4266,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_400",
+    "shipped": {
+      "bytes": 7530,
+      "ssim2": 68.007,
+      "ba": 3.7171,
+      "bp": 1.5632
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 8574,
+      "ssim2": 66.285,
+      "ba": 3.5199,
+      "bp": 1.5629,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 63,
+      "bytes": 8304,
+      "ssim2": 66.575,
+      "ba": 4.2133,
+      "bp": 1.5659,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_1200",
+    "shipped": {
+      "bytes": 51813,
+      "ssim2": 65.556,
+      "ba": 4.2948,
+      "bp": 1.5243
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 54445,
+      "ssim2": 60.475,
+      "ba": 3.7603,
+      "bp": 1.5402,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 64,
+      "bytes": 53923,
+      "ssim2": 60.622,
+      "ba": 3.7665,
+      "bp": 1.5286,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_400",
+    "shipped": {
+      "bytes": 15522,
+      "ssim2": 64.631,
+      "ba": 4.3213,
+      "bp": 1.6308
+    },
+    "ravif-s8-8b": {
+      "q": 58,
+      "bytes": 17017,
+      "ssim2": 59.739,
+      "ba": 3.8258,
+      "bp": 1.6516,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 60,
+      "bytes": 17245,
+      "ssim2": 60.408,
+      "ba": 3.6673,
+      "bp": 1.6142,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_1200",
+    "shipped": {
+      "bytes": 110212,
+      "ssim2": 66.567,
+      "ba": 4.0467,
+      "bp": 1.3833
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 113802,
+      "ssim2": 62.991,
+      "ba": 3.7915,
+      "bp": 1.373,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 64,
+      "bytes": 113287,
+      "ssim2": 62.854,
+      "ba": 3.6616,
+      "bp": 1.3698,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_400",
+    "shipped": {
+      "bytes": 4147,
+      "ssim2": 78.575,
+      "ba": 2.8708,
+      "bp": 1.2849
+    },
+    "ravif-s8-8b": {
+      "q": 61,
+      "bytes": 6558,
+      "ssim2": 77.957,
+      "ba": 3.1258,
+      "bp": 1.2791,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 61,
+      "bytes": 6538,
+      "ssim2": 78.198,
+      "ba": 2.9565,
+      "bp": 1.2705,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_1200",
+    "shipped": {
+      "bytes": 27740,
+      "ssim2": 70.115,
+      "ba": 3.4243,
+      "bp": 1.2981
+    },
+    "ravif-s8-8b": {
+      "q": 73,
+      "bytes": 38933,
+      "ssim2": 71.307,
+      "ba": 3.4233,
+      "bp": 1.3024,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 73,
+      "bytes": 38982,
+      "ssim2": 71.299,
+      "ba": 3.2467,
+      "bp": 1.3018,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_400",
+    "shipped": {
+      "bytes": 7492,
+      "ssim2": 68.825,
+      "ba": 3.9649,
+      "bp": 1.5822
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 8470,
+      "ssim2": 66.509,
+      "ba": 3.8579,
+      "bp": 1.5899,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 62,
+      "bytes": 8141,
+      "ssim2": 66.089,
+      "ba": 3.5878,
+      "bp": 1.5893,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_1200",
+    "shipped": {
+      "bytes": 52874,
+      "ssim2": 65.95,
+      "ba": 3.9915,
+      "bp": 1.4489
+    },
+    "ravif-s8-8b": {
+      "q": 67,
+      "bytes": 59586,
+      "ssim2": 62.47,
+      "ba": 3.9532,
+      "bp": 1.4513,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 67,
+      "bytes": 59293,
+      "ssim2": 62.635,
+      "ba": 3.8554,
+      "bp": 1.4361,
+      "matched": true
+    }
+  }
+]
