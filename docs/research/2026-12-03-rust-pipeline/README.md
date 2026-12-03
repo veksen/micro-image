@@ -237,3 +237,4 @@ Those loops were not kept as scripts. Each tool prints `bytes cpu_ms wall_ms` (o
 ## Feeds
 
 - #103: the Rust compression prototype (`apps/cache/native`) built on these crates.
+- kornelski/cavif-rs#115: the ravif `SpeedTweaks` inversion, reported upstream.
