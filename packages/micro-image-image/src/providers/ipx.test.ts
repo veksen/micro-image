@@ -11,7 +11,6 @@ describe("ipx generateUrl — current behaviour", () => {
 
     expect(url).toContain("width_300");
     expect(url).toContain("quality_75");
-    expect(url).not.toContain("format_");
     expect(url).not.toContain("blur_");
   });
 
@@ -29,8 +28,11 @@ describe("ipx generateUrl — current behaviour", () => {
 
   it("emits the `_` no-op modifier segment when no transform was requested", () => {
     // ipx answers 400 IPX_MISSING_MODIFIERS on an empty first path segment.
-    expect(generateUrl({ url: URL_BASE, src: SIMPLE_SRC })).toBe(
-      `${URL_BASE}/_/${encodeURIComponent(SIMPLE_SRC)}`
+    // An svg source is the one that gets no default modifier.
+    const svg = "https://example.com/logo.svg";
+
+    expect(generateUrl({ url: URL_BASE, src: svg })).toBe(
+      `${URL_BASE}/_/${encodeURIComponent(svg)}`
     );
   });
 
@@ -52,14 +54,57 @@ describe("ipx generateUrl — current behaviour", () => {
   });
 });
 
+describe("default format", () => {
+  const modifiers = (src: string, options: { format?: string } = {}) =>
+    generateUrl({ url: URL_BASE, src, width: 400, ...options })
+      .slice(`${URL_BASE}/`.length)
+      .split("/")[0];
+
+  it("asks ipx to negotiate the format when the caller sets none", () => {
+    // without format_auto ipx keeps the source format whatever Accept says
+    expect(modifiers(SIMPLE_SRC)).toBe("width_400,format_auto");
+  });
+
+  it("negotiates for a source with no extension", () => {
+    expect(modifiers("https://picsum.photos/id/66/1500/900")).toBe("width_400,format_auto");
+  });
+
+  it("sends no format for a gif, which format_auto would turn into a still", () => {
+    expect(modifiers("https://example.com/party.gif")).toBe("width_400");
+  });
+
+  it("sends no format for an svg, which format_auto would rasterize", () => {
+    expect(modifiers("https://example.com/logo.svg")).toBe("width_400");
+  });
+
+  it("reads the extension from the path, ignoring case, query and fragment", () => {
+    expect(modifiers("https://example.com/PARTY.GIF?v=1#top")).toBe("width_400");
+    expect(modifiers("/static/logo.SVG")).toBe("width_400");
+    expect(modifiers("https://example.com/photo.jpg?file=a.gif")).toBe("width_400,format_auto");
+  });
+
+  it("uses the caller's format instead of any default", () => {
+    expect(modifiers("https://example.com/party.gif", { format: "webp" })).toBe(
+      "width_400,format_webp"
+    );
+    expect(modifiers(SIMPLE_SRC, { format: "jpg" })).toBe("width_400,format_jpg");
+  });
+
+  it("sends no format for original, so any source keeps its format", () => {
+    // ipx rasterizes an svg under format_original; no format keeps it
+    expect(modifiers("https://example.com/logo", { format: "original" })).toBe("width_400");
+    expect(modifiers(SIMPLE_SRC, { format: "original" })).toBe("width_400");
+  });
+});
+
 describe("bug ledger", () => {
   it("BUG-28: no image_ modifier should be emitted", () => {
     expect(generateUrl({ url: URL_BASE, src: SIMPLE_SRC, width: 300 })).not.toContain("image_");
   });
 
-  it("BUG-28: modifiers should be only the requested transforms", () => {
+  it("BUG-28: modifiers should be only the requested transforms and the default format", () => {
     expect(generateUrl({ url: URL_BASE, src: SIMPLE_SRC, width: 300 })).toBe(
-      `${URL_BASE}/width_300/${encodeURIComponent(SIMPLE_SRC)}`
+      `${URL_BASE}/width_300,format_auto/${encodeURIComponent(SIMPLE_SRC)}`
     );
   });
 

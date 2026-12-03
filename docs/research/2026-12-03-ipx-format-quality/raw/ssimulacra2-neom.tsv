@@ -1,0 +1,49 @@
+width	dims	case	content-type	bytes	ssimulacra2
+400	400x299	today q75	image/jpeg	16906	75.01
+400	400x299	format_auto q75 -> avif	image/avif	18521	85.12
+400	400x299	format_auto -> avif	image/avif	8242	70.95
+400	400x299	format_auto q75 -> webp	image/webp	11670	71.43
+400	400x299	format_auto -> webp	image/webp	14454	74.98
+400	400x299	format_auto q75 -> jpeg	image/jpeg	16906	75.01
+400	400x299	format_auto -> jpeg	image/jpeg	19338	77.66
+1900	1900x1423	today q75	image/jpeg	269172	71.28
+1900	1900x1423	format_auto q75 -> avif	image/avif	323003	80.88
+1900	1900x1423	format_auto -> avif	image/avif	123214	66.15
+1900	1900x1423	format_auto q75 -> webp	image/webp	175092	62.86
+1900	1900x1423	format_auto -> webp	image/webp	227932	68.46
+1900	1900x1423	format_auto q75 -> jpeg	image/jpeg	269172	71.28
+1900	1900x1423	format_auto -> jpeg	image/jpeg	316495	74.44
+
+width	format	quality	bytes	ssimulacra2
+400	avif	50	8242	70.95
+400	avif	55	9750	74.74
+400	avif	60	11836	78.25
+400	avif	65	13361	80.47
+400	avif	70	16139	83.22
+400	avif	75	18521	85.12
+400	avif	80	21534	87.04
+400	avif	85	24911	88.44
+400	webp	50	8500	63.21
+400	webp	55	9042	65.02
+400	webp	60	9596	66.39
+400	webp	65	10236	67.78
+400	webp	70	10960	69.88
+400	webp	75	11670	71.43
+400	webp	80	14454	74.98
+400	webp	85	18060	79.42
+1900	avif	50	123214	66.15
+1900	avif	55	150837	69.55
+1900	avif	60	187973	73.39
+1900	avif	65	214320	75.44
+1900	avif	70	271665	78.64
+1900	avif	75	323003	80.88
+1900	avif	80	395298	83.00
+1900	avif	85	469397	84.77
+1900	webp	50	120236	52.45
+1900	webp	55	130126	55.05
+1900	webp	60	141884	57.40
+1900	webp	65	149784	59.04
+1900	webp	70	162300	60.78
+1900	webp	75	175092	62.86
+1900	webp	80	227932	68.46
+1900	webp	85	294486	72.85

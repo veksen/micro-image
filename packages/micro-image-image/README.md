@@ -39,13 +39,14 @@ Note: The image will always take 100% of the width of the parent, that's intende
 - `quality`: encoder quality, 1 to 100. Values outside the range are clamped. With the micro-image
   proxy, omit it to let the proxy choose per output format: 75 for JPEG and WebP, 50 for AVIF.
   With imgproxy, omit it to use the server's `IMGPROXY_QUALITY` and `IMGPROXY_FORMAT_QUALITY`.
-  With ipx, `<Image>` sends 75 when you do not set one.
+  With ipx, omit it to use sharp's defaults: 50 for AVIF, 80 for WebP and JPEG.
   Applies to JPEG, WebP and AVIF output; PNG and GIF stay lossless.
 - `format`: the format to encode to — `jpg`, `jpeg`, `png`, `webp`, `avif` or `gif`. Omit it to
   keep the source format, or pass `original` to ask for that explicitly. Any other value is
   rejected with a 400. With imgproxy, omitting it lets the server pick AVIF or WebP from the
   browser's `Accept` header (see [imgproxy](#imgproxy)), and `original` does the same. Any other
-  value forces that format.
+  value forces that format. With ipx, omitting it does the same through `format_auto` (see
+  [ipx](#ipx)).
 - `blur`: blur radius. Omit it for no blur. The micro-image proxy rounds it to a whole number
   and clamps it to 1 to 50.
 
@@ -96,6 +97,20 @@ IMGPROXY_FORMAT_QUALITY=avif=50
 Without them, imgproxy keeps the source format: a JPEG source stays JPEG, at `IMGPROXY_QUALITY`
 (80 by default). The URLs are unsigned, so the server must run with no `IMGPROXY_KEY` and no
 `IMGPROXY_SALT`. A CDN in front of imgproxy has to include `Accept` in its cache key.
+
+### ipx
+
+When you set no `format`, `<Image>` asks ipx for `format_auto`, so ipx serves AVIF, WebP or JPEG
+from the browser's `Accept` header and answers with `Vary: Accept`. No ipx setting is needed; this
+was checked on ipx 1.3.2, 2.1.2, 3.1.3 and 4.1.0. A CDN in front of ipx has to include `Accept` in
+its cache key.
+
+A source whose path ends in `.gif` or `.svg` gets no format, because `format_auto` would turn an
+animated GIF into a still and rasterize an SVG. It keeps its source format, as before. For an
+animated GIF or an SVG at a URL without that extension, pass `format: "original"`.
+
+`<Image>` sends no quality to ipx, so sharp's defaults apply: 50 for AVIF, 80 for WebP and JPEG.
+`docs/research/2026-12-03-ipx-format-quality/` has the measurements behind both choices.
 
 ## Limitations
 

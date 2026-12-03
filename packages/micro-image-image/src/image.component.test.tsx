@@ -153,14 +153,24 @@ describe("Image — first paint", () => {
     expect(img()!.srcset).toContain("width=100&quality=60 100w");
   });
 
-  it("still sends quality 75 to ipx when the caller sets none", () => {
+  it("leaves quality out of ipx urls so sharp picks it per format", () => {
     const { container } = render(
       <ImageCacheProvider provider="ipx" cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" />
       </ImageCacheProvider>
     );
 
-    expect(container.querySelector("img")!.srcset).toContain("quality_75");
+    expect(container.querySelector("img")!.srcset).not.toContain("quality_");
+  });
+
+  it("sends a quality the caller sets to ipx", () => {
+    const { container } = render(
+      <ImageCacheProvider provider="ipx" cacheProxyUrl={PROXY}>
+        <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={{ quality: 60 }} />
+      </ImageCacheProvider>
+    );
+
+    expect(container.querySelector("img")!.srcset).toContain("quality_60");
   });
 
   it("leaves quality out of imgproxy urls so the server picks it per format", () => {

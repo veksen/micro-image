@@ -1,0 +1,28 @@
+# ipx on :3401
+case	content-type	bytes	frames	total ms
+source	image/gif (file)		18	1800
+today: width_400,quality_75	image/gif	207924	17	1800
+new: width_400	image/gif	207924	17	1800
+rejected: width_400,format_auto	image/avif	3371	1	0
+rejected: width_400,format_auto,animated	image/webp	92756	17	1800
+# ipx on :3402
+case	content-type	bytes	frames	total ms
+source	image/gif (file)		18	1800
+today: width_400,quality_75	image/gif	207924	17	1800
+new: width_400	image/gif	207924	17	1800
+rejected: width_400,format_auto	image/avif	2790	1	0
+rejected: width_400,format_auto,animated	image/webp	92756	17	1800
+# ipx on :3403
+case	content-type	bytes	frames	total ms
+source	image/gif (file)		18	1800
+today: width_400,quality_75	image/gif	209139	18	1800
+new: width_400	image/gif	209139	18	1800
+rejected: width_400,format_auto	image/avif	2737	1	0
+rejected: width_400,format_auto,animated	image/avif	30373	1	0
+# ipx on :3404
+case	content-type	bytes	frames	total ms
+source	image/gif (file)		18	1800
+today: width_400,quality_75	image/gif	209139	18	1800
+new: width_400	image/gif	209139	18	1800
+rejected: width_400,format_auto	image/avif	2737	1	0
+rejected: width_400,format_auto,animated	image/avif	30373	1	0
