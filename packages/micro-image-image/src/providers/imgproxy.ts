@@ -70,7 +70,10 @@ export function generateUrl(options: ImgProxyOptions) {
   // when the caller asks for a format: with none, imgproxy picks the format
   // itself, which is AVIF or WebP from the `Accept` header when the server runs
   // with IMGPROXY_AUTO_AVIF / IMGPROXY_AUTO_WEBP, and the source format otherwise.
-  const extension = options.format ? `.${options.format}` : "";
+  // imgproxy has no extension for `original` and answers `.original` with a
+  // 404, so it gets the same URL as no format: the source format, or a
+  // negotiated one when the server runs with auto-detection.
+  const extension = options.format && options.format !== "original" ? `.${options.format}` : "";
   const path = ["insecure", ...processingOptions, `${encodeSourceUrl(options.src)}${extension}`];
 
   return `${options.url}/${path.join("/")}`;

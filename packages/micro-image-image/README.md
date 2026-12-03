@@ -44,7 +44,8 @@ Note: The image will always take 100% of the width of the parent, that's intende
 - `format`: the format to encode to — `jpg`, `jpeg`, `png`, `webp`, `avif` or `gif`. Omit it to
   keep the source format, or pass `original` to ask for that explicitly. Any other value is
   rejected with a 400. With imgproxy, omitting it lets the server pick AVIF or WebP from the
-  browser's `Accept` header (see [imgproxy](#imgproxy)); setting it forces that format.
+  browser's `Accept` header (see [imgproxy](#imgproxy)), and `original` does the same. Any other
+  value forces that format.
 - `blur`: blur radius. Omit it for no blur. The micro-image proxy rounds it to a whole number
   and clamps it to 1 to 50.
 

@@ -49,6 +49,12 @@ describe("imgproxy generateUrl", () => {
     expect(generateUrl({ url: URL_BASE, src: SRC, format: "webp" })).toMatch(/\.webp$/);
     expect(generateUrl({ url: URL_BASE, src: SRC, format: "jpg" })).toMatch(/\.jpg$/);
   });
+
+  it("emits no extension for format original, which imgproxy would refuse", () => {
+    expect(generateUrl({ url: URL_BASE, src: SRC, format: "original" })).toBe(
+      generateUrl({ url: URL_BASE, src: SRC })
+    );
+  });
 });
 
 describe("option arrays [BUG-6]", () => {

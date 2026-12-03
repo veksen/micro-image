@@ -19,4 +19,6 @@ the same cut. A GIF source stays GIF, which imgproxy cuts to its first frame by 
 bytes instead of a 6,851-byte JPEG for a 400px cut of a 19-frame GIF. With the variables set,
 the same cut is 3,713 bytes of AVIF.
 
+`format: "original"` used to produce a URL ending in `.original`, which imgproxy answers with a 404. It now produces the same URL as no format.
+
 The ipx provider is unchanged: `<Image>` still sends it quality 75.
