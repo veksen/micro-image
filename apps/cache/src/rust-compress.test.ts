@@ -27,6 +27,9 @@ describe("parseCompressEngine", () => {
 });
 
 const built = loadRustAddon() !== null;
+if (!built && process.env.REQUIRE_RUST_ENGINE) {
+  throw new Error(`REQUIRE_RUST_ENGINE is set but ${nativeAddonPath} is not built`);
+}
 if (!built) {
   console.warn(
     `skipping the Rust engine tests: ${nativeAddonPath} is not built (npm run build:native)`
