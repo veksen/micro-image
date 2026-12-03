@@ -1,0 +1,19 @@
+source | width | format | sharp: bytes, CPU, SSIMULACRA2, dims | rust: same | rust/sharp bytes, CPU
+neom | 400 | avif | 7530 B, 173 ms, 67.8, 400x299 | 9440 B, 223 ms, 63.0, 400x300 | 1.25x, 1.29x
+neom | 400 | jpeg | 14394 B, 137 ms, 73.4, 400x299 | 13961 B, 175 ms, 65.2, 400x300 | 0.97x, 1.27x
+neom | 400 | png | 176225 B, 147 ms, lossless, 400x299 | 174953 B, 193 ms, lossless, 400x300 | 0.99x, 1.31x
+neom | 1200 | avif | 51813 B, 402 ms, 65.2, 1200x899 | 59998 B, 521 ms, 63.3, 1200x899 | 1.16x, 1.29x
+neom | 1200 | jpeg | 92711 B, 184 ms, 68.8, 1200x899 | 91244 B, 218 ms, 67.6, 1200x899 | 0.98x, 1.19x
+neom | 1200 | png | 1492989 B, 231 ms, lossless, 1200x899 | 1434490 B, 269 ms, lossless, 1200x899 | 0.96x, 1.17x
+hero | 400 | avif | 7473 B, 63 ms, 68.2, 400x299 | 9653 B, 76 ms, 61.5, 400x300 | 1.29x, 1.21x
+hero | 400 | jpeg | 14370 B, 28 ms, 73.5, 400x299 | 14074 B, 31 ms, 64.4, 400x300 | 0.98x, 1.11x
+hero | 400 | png | 170945 B, 30 ms, lossless, 400x299 | 169184 B, 33 ms, lossless, 400x300 | 0.99x, 1.09x
+hero | 1200 | avif | 52513 B, 313 ms, 65.3, 1200x899 | 65277 B, 388 ms, 59.3, 1200x899 | 1.24x, 1.24x
+hero | 1200 | jpeg | 92390 B, 72 ms, 69.8, 1200x899 | 92878 B, 55 ms, 64.2, 1200x899 | 1.01x, 0.77x
+hero | 1200 | png | 1237196 B, 96 ms, lossless, 1200x899 | 1185978 B, 78 ms, lossless, 1200x899 | 0.96x, 0.81x
+portrait | 400 | avif | 15522 B, 86 ms, 64.2, 400x533 | 21744 B, 101 ms, 66.8, 400x533 | 1.40x, 1.18x
+portrait | 400 | jpeg | 28801 B, 23 ms, 69.8, 400x533 | 29186 B, 24 ms, 70.2, 400x533 | 1.01x, 1.03x
+portrait | 400 | png | 310379 B, 25 ms, lossless, 400x533 | 310165 B, 27 ms, lossless, 400x533 | 1.00x, 1.08x
+portrait | 1200 | avif | 110212 B, 475 ms, 66.6, 1200x1600 | 126573 B, 638 ms, 66.9, 1200x1600 | 1.15x, 1.34x
+portrait | 1200 | jpeg | 206794 B, 97 ms, 82.0, 1200x1600 | 211556 B, 87 ms, 81.8, 1200x1600 | 1.02x, 0.89x
+portrait | 1200 | png | 1998242 B, 137 ms, lossless, 1200x1600 | 1971759 B, 121 ms, lossless, 1200x1600 | 0.99x, 0.88x

@@ -5,7 +5,9 @@ edition = "2024"
 
 [dependencies]
 butteraugli = "0.9.3"
+crc32fast = "1.5.6"
 fast_image_resize = "6.2.0"
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
 gif = "0.14.2"
 image-webp = "0.2.5"
 imgref = "1.12.3"
@@ -21,6 +23,10 @@ ssimulacra2 = "0.5.1"
 zenwebp = "0.4.6"
 zune-core = "0.5"
 zune-jpeg = "0.5.15"
+
+[features]
+# `rbench stages`: times the prototype copied by sync-proto.py; build against the vendored ravif.
+proto = []
 
 [profile.release]
 opt-level = 3

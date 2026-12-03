@@ -34,11 +34,11 @@ for (const r of refs) {
     fmt,
     shipped[fmt],
     "1",
-    `${o}_shipped.${fmt}`,
+    `${o}_shipped_${process.env.TAG ?? "run"}.${fmt}`,
   ])
     .split(" ")
     .map(Number);
-  const [s2, ba, bp] = metric(ref, `${o}_shipped.${fmt}.png`);
+  const [s2, ba, bp] = metric(ref, `${o}_shipped_${process.env.TAG ?? "run"}.${fmt}.png`);
   const target = byBp ? bp : s2;
   const row = { ref: r, shipped: { bytes, ssim2: s2, ba, bp } };
   for (const { name, t } of specs) {

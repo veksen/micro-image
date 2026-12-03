@@ -967,7 +967,9 @@ name = "rbench"
 version = "0.1.0"
 dependencies = [
  "butteraugli",
+ "crc32fast",
  "fast_image_resize",
+ "flate2",
  "gif",
  "image-webp",
  "imgref",

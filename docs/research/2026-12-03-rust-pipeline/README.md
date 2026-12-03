@@ -156,6 +156,84 @@ The rav1e symbols in its rate-estimation path (`WriterCounter`, `symbol_with_upd
 counts bits by running the entropy coder, where libaom reads cost tables (`av1_cost_coeffs_txb`).
 That is a reading of symbol names, not a verified design comparison.
 
+### Experiment: rav1e settings ravif does not expose
+
+These variants start from the corrected ravif (the vendored copy) at speed 8, with switches added
+in a scratch copy. Each is matched to shipped AVIF on SSIMULACRA2 across all 10 references
+(`raw/ravif-variants.txt`). All seven variants scored against identical shipped targets.
+
+| Variant                 | Bytes vs shipped, median (range) | CPU vs corrected 4:4:4, median |
+| ----------------------- | -------------------------------: | -----------------------------: |
+| corrected, 4:4:4, 8-bit |         +27.2% (+14.0 to +66.9%) |                          1.00× |
+| **4:2:0**               |     **+22.8%** (+15.0 to +40.2%) |                      **0.82×** |
+| 10-bit                  |         +20.9% (+13.4 to +67.2%) |                          0.94× |
+| **4:2:0, 10-bit**       |     **+21.2%** (+12.0 to +34.4%) |                      **0.76×** |
+| PSNR tune               |                           +42.3% |                          0.99× |
+| `tx_domain_rate`        |                           +53.2% |                          0.83× |
+| `tx_domain_distortion`  |                           +27.2% |                          1.00× |
+
+- **4:2:0 needs a ravif change.** ravif hardcodes 4:4:4, while rav1e itself accepts 4:2:0.
+- **4:2:0 is a win in rav1e, unlike in libaom.** For rav1e it cuts bytes and CPU together. For
+  libaom, 4:2:0 was 1–2% larger than 4:4:4 at matched quality.
+- **Bigger partitions don't move bytes.** Allowing partitions up to 64×64 changed bytes by
+  −0.4% to −1.2% at a fixed quality on one image, for up to 1.3× the CPU (a probe, not a matched
+  sweep).
+- **What's left is probably encoder search.** That remaining gap is about 21% in bytes. It is
+  likely in what libaom spends its time on: coefficient RD optimisation, plus its still-image
+  tuning. This is inferred from the profiles, not tested.
+
+### Experiment: PNG with zlib-rs
+
+The png crate compresses through flate2. Enabling flate2's `zlib-rs` feature swaps miniz_oxide for
+zlib-rs, a Rust port of zlib-ng. sharp's build uses zlib-ng itself.
+
+| PNG encoder                                            | Bytes vs sharp |        CPU vs sharp |
+| ------------------------------------------------------ | -------------: | ------------------: |
+| png crate on miniz_oxide (`Balanced`)                  | +0.4% to +2.6% |            1.6–2.3× |
+| png crate on zlib-rs (`Balanced`, level 6), hero 1200w |          −0.2% | 0.83× (52 vs 63 ms) |
+| harness PNG writer on zlib-rs, level 6, six references |          −0.2% |          0.79–0.95× |
+
+The harness writer is `rbench pngz`; its results are in `raw/png-zlibrs.txt`.
+
+### JPEG decode fidelity
+
+The reference here is neutral: a full-resolution decode, then Lanczos3 on the raw pixels, so
+neither pipeline reproduces it exactly. Scores are SSIMULACRA2 of the decoded and resized pixels
+(`raw/decode-fidelity.txt`):
+
+| Decode path                               | Fidelity  | CPU, docs photo → 400w / hero → 1200w |
+| ----------------------------------------- | --------- | ------------------------------------- |
+| jpeg-decoder, DCT-scaled to the target    | 74.5–93.5 | 182 / 40 ms                           |
+| jpeg-decoder, DCT-scaled to 2× the target | 91.3–95.6 | 190 / 76 ms                           |
+| zune-jpeg full decode                     | 93.0–95.0 | 210 / 32 ms                           |
+| sharp's own resize (shrink-on-load)       | 83.5–90.3 | 129 / 33 ms                           |
+
+- **Decoding straight to the target size loses detail.** It cost 9–20 points on downscales, so
+  the first prototype was encoding visibly softer pixels.
+- **The prototype now uses zune-jpeg full decode.** It has the best fidelity and the lowest CPU
+  on sources up to 4 MP. On the 20 MP docs photo it is about 10% slower than a 2×-target scaled
+  decode.
+- **The reference is biased towards libjpeg at full size.** Where no scaling happens, it is
+  libjpeg's own decode, so scores there (portrait at 1200w: Rust 93.0 against sharp's 100)
+  measure difference from libjpeg's chroma upsampling, not loss.
+
+### End to end, after this round
+
+Measured through `compress()`, best of 3 CPU, SSIMULACRA2 against the neutral reference
+(`raw/e2e-after-zune.txt`):
+
+| Output        | Bytes, Rust/sharp | Quality                                            | CPU, Rust/sharp |
+| ------------- | ----------------- | -------------------------------------------------- | --------------- |
+| JPEG          | 0.99–1.02×        | Rust higher on 5 of 6 (+0.4 to +2.4)               | 0.79–1.46×      |
+| PNG           | 0.98–1.01×        | Rust's pixels 93–95 vs sharp's 83–90 on downscales | 0.81–1.45×      |
+| AVIF at 1200w | 1.15–1.23×        | equal (64.9 vs 65.3)                               | 1.30–1.39×      |
+| AVIF at 400w  | 1.32–1.41×        | Rust 2–4 points higher                             | 1.28–1.53×      |
+
+- **The highest ratios are on the 20 MP docs photo.** Most of that is its full-resolution decode.
+- **Rust output can be 1 px taller than sharp's.** The docs photo at 400w comes out 400×300
+  against 400×299. sharp's rounding depends on its shrink-on-load path, and the prototype rounds
+  plainly.
+
 ## Checked and not checked
 
 - **Method:**
@@ -224,7 +302,12 @@ Stage timing, profiles, and the ravif experiment (not part of the sweeps above):
 ```sh
 python3 $D/harness/sync-proto.py                   # copies apps/cache/native's pipeline into rbench
 (cd $D/harness/rbench && cargo build --release)
-$D/harness/rbench/target/release/rbench stages <input.jpg> image/avif 1200 3
+(cd $D/harness/rbench && cargo build --release --features proto \
+  --config 'patch.crates-io.ravif.path="../../../../../apps/cache/native/vendor/ravif"')
+$D/harness/rbench/target/release/rbench stages <input.jpg> image/avif 1200 3   # needs the proto build above
+node $D/harness/node/neutral-ref.mjs <input.jpg> <w> <h> <ref.png>  # full decode + Lanczos3 reference
+$D/harness/rbench/target/release/rbench jpeg <input.jpg> <width> <jdscaled|jdscaled2x|jdfull|zune> 3 <out.png>
+$D/harness/rbench/target/release/rbench pngz <ref.png> <level> 5 <out.png>
 sample <pid> 6 -file <out.txt>                     # macOS; on rbench or node enc.mjs running many runs
 # ravif experiment: apply the patch to a copy of ravif-0.13.0, then build against it
 cargo build --release --config 'patch.crates-io.ravif.path="<patched ravif>"'
