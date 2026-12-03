@@ -58,9 +58,10 @@ export default function Comparison() {
         <h1 className="text-2xl font-bold">Comparison</h1>
         <p>
           micro-image downloads fewer image bytes than next/image in every layout and screen
-          measured, with next/image&apos;s AVIF turned on or off. At full width the gap is mostly
-          image quality: micro-image&apos;s AVIF scores lower than next/image&apos;s, and at equal
-          quality it is about the same size. In a narrower slot it is the width: next/image with
+          measured, with next/image&apos;s AVIF turned on or off. At full width the gap is the
+          encoder: on the benchmark photo, micro-image&apos;s AVIF needs 0.81× the bytes of
+          next/image&apos;s at equal quality. Across 10 images the two are about even, and text
+          favours next/image. In a narrower slot it is the width: next/image with
           sizes=&quot;100vw&quot; fetches the screen&apos;s width wherever the image sits. With its
           imgproxy provider, the component gets JPEG and downloads 2.2–2.3× more than on its own
           proxy.
@@ -148,17 +149,67 @@ export default function Comparison() {
         />
         <p>
           At full width on desktop, next/image with AVIF and micro-image both fetch about 1900px, so
-          the 150 KB against 117 KB gap is the encoder settings above. Scored with SSIMULACRA2 on 9
-          real images at widths from 256px to 1920px (41 cases), micro-image&apos;s AVIF is lower
-          quality than next/image&apos;s in 36 of them. Most of its byte lead in this cell is that
-          quality difference.
+          the 150 KB against 117 KB gap is the encoder settings above. On this photo it is not a
+          quality gap: at 1920w the two files score 64.4 and 64.5 on SSIMULACRA2.
         </p>
         <p>
-          At equal SSIMULACRA2 score, micro-image&apos;s AVIF needs 0.96× the bytes of
-          next/image&apos;s AVIF and 0.75× the bytes of its WebP, as medians over the 41 cases. On
-          text and flat graphics, its half-resolution colour (4:2:0) does worse: one diagram with
-          text never reached next/image&apos;s AVIF quality at widths from 640px up, and a light UI
-          screenshot needed 1.17× the bytes at 1920px.
+          Both tables below use the benchmark photo and take next/image&apos;s shipped files as the
+          anchor. SSIMULACRA2 runs from 0 to 100; higher is closer to the original.
+        </p>
+        <p className="font-medium">Same SSIMULACRA2 score: bytes each needs</p>
+        <Table
+          head={[
+            "Width",
+            "next/image AVIF",
+            "micro-image AVIF",
+            "next/image WebP",
+            "micro-image AVIF",
+          ]}
+          rows={[
+            [
+              "1920w",
+              "149.6 KB at 64.5",
+              "120.8 KB (0.81×)",
+              "174.7 KB at 63.3",
+              "114.6 KB (0.66×)",
+            ],
+            ["1200w", "65.5 KB at 66.9", "54.4 KB (0.83×)", "75.0 KB at 64.9", "49.9 KB (0.67×)"],
+            ["828w", "34.0 KB at 69.1", "30.0 KB (0.88×)", "38.1 KB at 66.5", "26.2 KB (0.69×)"],
+            ["640w", "22.2 KB at 70.8", "20.3 KB (0.92×)", "24.9 KB at 68.1", "18.1 KB (0.73×)"],
+            ["256w", "5.5 KB at 76.0", "5.4 KB (0.98×)", "5.7 KB at 73.3", "4.5 KB (0.79×)"],
+          ]}
+        />
+        <p className="font-medium">Same bytes: SSIMULACRA2 score each reaches</p>
+        <Table
+          head={[
+            "Width",
+            "Size",
+            "next/image AVIF",
+            "micro-image AVIF",
+            "Size",
+            "next/image WebP",
+            "micro-image AVIF",
+          ]}
+          rows={[
+            ["1920w", "149.6 KB", "64.5", "68.4", "174.7 KB", "63.3", "71.2"],
+            ["1200w", "65.5 KB", "66.9", "70.4", "75.0 KB", "64.9", "73.0"],
+            ["828w", "34.0 KB", "69.1", "71.7", "38.1 KB", "66.5", "74.0"],
+            ["640w", "22.2 KB", "70.8", "72.5", "24.9 KB", "68.1", "74.6"],
+            ["256w", "5.5 KB", "76.0", "77.0", "5.7 KB", "73.3", "77.4"],
+          ]}
+        />
+        <p>
+          The photo is micro-image&apos;s best case. Across 10 images at widths from 256px to 1920px
+          (46 cases), the medians are close to even against next/image&apos;s AVIF: 0.98× the bytes
+          at the same score, or 0.3 points higher at the same bytes. Against its WebP they are 0.75×
+          the bytes, or 6.0 points higher. As shipped, micro-image&apos;s AVIF scores lower than
+          next/image&apos;s in 40 of the 46 cases.
+        </p>
+        <p>
+          On text, micro-image&apos;s half-resolution colour (4:2:0) loses. A diagram with text
+          needs 1.53× the bytes at 1200w, and at 640w, 828w and 1920w it never reaches
+          next/image&apos;s score, even at quality 100. A light UI screenshot needs 1.24× the bytes
+          at 1920w, or scores 3.6 points lower at the same bytes.
         </p>
         <p>
           The laptop full-width cell is not a fair win. micro-image&apos;s widths stop at 1900w, so
@@ -336,9 +387,11 @@ export default function Comparison() {
           <li>micro-image on ipx, and on imgproxy behind a CDN.</li>
           <li>
             Image quality in the browser tables. The tables compare the settings each tool ships,
-            not equal quality; the equal-quality numbers above come from a separate run of
-            SSIMULACRA2 (ssimulacra2_rs 0.5.2) and butteraugli, with each tool&apos;s own sharp
-            version.
+            not equal quality. The equal-quality numbers come from a separate run that scores each
+            file with SSIMULACRA2 (ssimulacra2_rs 0.5.2) against a lossless resize. It encodes with
+            each tool&apos;s own sharp, and with next/image&apos;s own optimizer. A second metric,
+            butteraugli, rates micro-image less well: 0.94× next/image&apos;s AVIF bytes at 1920w on
+            the photo instead of 0.81×.
           </li>
           <li>
             Real network latency to an origin. Both benchmarks fetch the source over loopback.
