@@ -77,6 +77,8 @@ pub struct Encoder<'exif_slice> {
     color_model: ColorModel,
     /// How many threads should be used (0 = match core count), None - use global rayon thread pool
     threads: Option<usize>,
+    /// VENDORED ADDITION (micro-image): encode colour at 4:2:0 instead of 4:4:4.
+    chroma_420: bool,
     /// [`AlphaColorMode`]
     alpha_color_mode: AlphaColorMode,
     /// 8 or 10
@@ -98,6 +100,7 @@ impl<'exif_slice> Encoder<'exif_slice> {
             premultiplied_alpha: false,
             color_model: ColorModel::YCbCr,
             threads: None,
+            chroma_420: false,
             exif: None,
             alpha_color_mode: AlphaColorMode::UnassociatedClean,
         }
@@ -171,6 +174,16 @@ impl<'exif_slice> Encoder<'exif_slice> {
     #[must_use]
     pub fn with_internal_color_space(self, color_model: ColorModel) -> Self {
         self.with_internal_color_model(color_model)
+    }
+
+    /// VENDORED ADDITION (micro-image): subsample chroma 2x2 (4:2:0) for YCbCr colour.
+    /// At matched SSIMULACRA2 it was 3.6% smaller than 4:4:4 for 0.82x the CPU on the
+    /// proxy's references (docs/research/2026-12-03-rust-pipeline). Ignored for `ColorModel::RGB`.
+    #[inline(always)]
+    #[must_use]
+    pub fn with_chroma_420(mut self, chroma_420: bool) -> Self {
+        self.chroma_420 = chroma_420;
+        self
     }
 
     /// Configures `rayon` thread pool size.
@@ -339,7 +352,7 @@ impl Encoder<'_> {
     /// Encodes AVIF from 3 planar channels that are in the color space described by `matrix_coefficients`,
     /// with sRGB transfer characteristics and color primaries.
     ///
-    /// Alpha always uses full range. Chroma subsampling is not supported, and it's a bad idea for AVIF anyway.
+    /// Alpha always uses full range. Planes are 4:4:4; for 4:2:0 output use `with_chroma_420` (vendored addition).
     /// If there's no alpha, use `None::<[_; 0]>`.
     ///
     /// `color_pixel_range` should be `PixelRange::Full` to avoid worsening already small 8-bit dynamic range.
@@ -364,7 +377,7 @@ impl Encoder<'_> {
     ///
     /// The pixels are 10-bit (values `0.=1023`) in host's native endian.
     ///
-    /// Alpha always uses full range. Chroma subsampling is not supported, and it's a bad idea for AVIF anyway.
+    /// Alpha always uses full range. Planes are 4:4:4; for 4:2:0 output use `with_chroma_420` (vendored addition).
     /// If there's no alpha, use `None::<[_; 0]>`.
     ///
     /// `color_pixel_range` should be `PixelRange::Full`. Support for limited range may be removed in the future.
@@ -401,6 +414,8 @@ impl Encoder<'_> {
             if threads > 0 { threads } else { rayon::current_num_threads() }
         });
 
+        // 4:2:0 cannot carry RGB (identity matrix) colour.
+        let chroma_420 = self.chroma_420 && matrix_coefficients != MatrixCoefficients::Identity;
         let encode_color = move || {
             encode_to_av1::<P>(
                 &Av1EncodeConfig {
@@ -411,10 +426,10 @@ impl Encoder<'_> {
                     speed: SpeedTweaks::from_my_preset(self.speed, self.quantizer),
                     threads,
                     pixel_range: color_pixel_range,
-                    chroma_sampling: ChromaSampling::Cs444,
+                    chroma_sampling: if chroma_420 { ChromaSampling::Cs420 } else { ChromaSampling::Cs444 },
                     color_description,
                 },
-                move |frame| init_frame_3(width, height, planes, frame),
+                move |frame| if chroma_420 { init_frame_3_420(width, height, planes, frame) } else { init_frame_3(width, height, planes, frame) },
             )
         };
         let encode_alpha = move || {
@@ -454,6 +469,9 @@ impl Encoder<'_> {
                 _ => return Err(Error::Unsupported("matrix coefficients")),
             })
             .premultiplied_alpha(self.premultiplied_alpha);
+        if chroma_420 {
+            serializer_config.set_chroma_subsampling((true, true));
+        }
         if let Some(exif) = &self.exif {
             serializer_config.set_exif(exif.to_vec());
         }
@@ -717,6 +735,47 @@ fn init_frame_3<P: rav1e::Pixel + Default>(
             *y = px[0];
             *u = px[1];
             *v = px[2];
+        }
+    }
+    Ok(())
+}
+
+/// VENDORED ADDITION (micro-image). 4:2:0: luma at full size, each chroma sample the mean of
+/// a 2x2 block (the last row and column replicate on odd sizes). Reads two rows at a time.
+fn init_frame_3_420<P: rav1e::Pixel + Default>(
+    width: usize, height: usize, planes: impl IntoIterator<Item = [P; 3]> + Send, frame: &mut Frame<P>,
+) -> Result<(), Error> {
+    let mut planes = planes.into_iter();
+    let mut f = frame.planes.iter_mut();
+    let mut y_plane = f.next().unwrap().mut_slice(Default::default());
+    let mut u_plane = f.next().unwrap().mut_slice(Default::default());
+    let mut v_plane = f.next().unwrap().mut_slice(Default::default());
+    let mut y_rows = y_plane.rows_iter_mut();
+    let (mut u_rows, mut v_rows) = (u_plane.rows_iter_mut(), v_plane.rows_iter_mut());
+    let mut pair: Vec<[P; 3]> = Vec::with_capacity(width * 2);
+    for cy in 0..height.div_ceil(2) {
+        pair.clear();
+        let rows = (height - cy * 2).min(2);
+        for _ in 0..rows {
+            let start = pair.len();
+            pair.extend(planes.by_ref().take(width));
+            if pair.len() - start < width {
+                return Err(Error::TooFewPixels);
+            }
+            let y = y_rows.next().ok_or(Error::TooFewPixels)?;
+            for (o, px) in y[..width].iter_mut().zip(&pair[start..]) {
+                *o = px[0];
+            }
+        }
+        let (u, v) = (u_rows.next().ok_or(Error::TooFewPixels)?, v_rows.next().ok_or(Error::TooFewPixels)?);
+        for cx in 0..width.div_ceil(2) {
+            let (x0, x1) = (cx * 2, (cx * 2 + 1).min(width - 1));
+            let r1 = if rows > 1 { width } else { 0 };
+            let at = |i: usize, c: usize| -> u32 { pair[i][c].into() };
+            for (c, out) in [(1, &mut *u), (2, &mut *v)] {
+                let sum = at(x0, c) + at(x1, c) + at(r1 + x0, c) + at(r1 + x1, c);
+                out[cx] = P::cast_from((sum + 2) / 4);
+            }
         }
     }
     Ok(())

@@ -17,11 +17,11 @@ const MAX_SIDE: u32 = 4096;
 /// Mirrors `defaultQuality` and `avifQuality` in src/server.ts.
 const DEFAULT_QUALITY: u32 = 75;
 const DEFAULT_AVIF_QUALITY: u32 = 50;
-/// ravif's quality scale is not libaom's. At sharp's q50, ravif lands on the same
-/// butteraugli score at q63–q67, so q50 maps to q65. Only that point is calibrated: the
-/// offset tapers to 0 at q100 and grows to 30 at q0, so the mapping stays monotonic and
-/// only q100 reaches ravif's q100.
-const RAVIF_QUALITY_OFFSET_AT_50: f32 = 15.0;
+/// ravif's quality scale is not libaom's. Encoding 4:2:0, ravif matches the SSIMULACRA2 of
+/// sharp's q50 at q67–q78 across the research references (median q72), so q50 maps to q72.
+/// Only that point is calibrated: the offset tapers to 0 at q100 and grows to 44 at q0, so
+/// the mapping stays monotonic and only q100 reaches ravif's q100.
+const RAVIF_QUALITY_OFFSET_AT_50: f32 = 22.0;
 /// The whole frame is decoded in memory (libvips streams it), so larger inputs go to sharp,
 /// which also enforces its own 268 MP `limitInputPixels`. 40 MP is 160 MB of RGBA.
 const MAX_PIXELS: u64 = 40_000_000;
@@ -106,7 +106,7 @@ fn compress_bytes(input: &[u8], o: &Options) -> Res<Vec<u8>> {
         "image/jpeg" | "image/jpg" => encode_jpeg,
         other => return Err(unsupported(format!("output {other}"))),
     };
-    let (mut px, icc) = decode(input, o.width)?;
+    let (mut px, icc) = decode(input)?;
     if let Some(icc) = icc.filter(|_| !o.no_op_profile) {
         to_srgb(&mut px, &icc)?;
     }
@@ -121,10 +121,10 @@ fn compress_bytes(input: &[u8], o: &Options) -> Res<Vec<u8>> {
 
 /// Picks the decoder from the leading bytes. A wrong guess only costs a decode error,
 /// which hands the request to sharp.
-fn decode(input: &[u8], target_width: u32) -> Res<(Pixels, Option<Vec<u8>>)> {
+fn decode(input: &[u8]) -> Res<(Pixels, Option<Vec<u8>>)> {
     match input {
         // ITU-T T.81 (JPEG) B.1.1.3: SOI is FF D8; the next marker starts with FF.
-        [0xFF, 0xD8, 0xFF, ..] => decode_jpeg(input, target_width),
+        [0xFF, 0xD8, 0xFF, ..] => decode_jpeg(input),
         // PNG (W3C, 3rd ed.) section 5.2: the 8-byte signature starts 89 50 4E 47.
         [0x89, b'P', b'N', b'G', ..] => decode_png(input),
         // RFC 9649 (WebP) section 2.4: "RIFF", a 4-byte size, then "WEBP".
@@ -146,29 +146,36 @@ fn check_size(w: u32, h: u32) -> Res<()> {
     Ok(())
 }
 
-/// Decodes at 1/2, 1/4 or 1/8 scale in the DCT domain when the output is that much
-/// smaller, as libvips's shrink-on-load does. The resampler finishes the job.
-fn decode_jpeg(input: &[u8], target_width: u32) -> Res<(Pixels, Option<Vec<u8>>)> {
-    let mut d = jpeg_decoder::Decoder::new(input);
-    d.read_info().map_err(|e| e.to_string())?;
-    let info = d.info().ok_or("jpeg: no header")?;
-    let (w, h) = (info.width as u32, info.height as u32);
-    check_size(w, h)?;
-    // full-size RGB plus the coefficient buffers of a progressive scan
-    d.set_max_decoding_buffer_size((MAX_PIXELS * 8) as usize);
-    let (tw, th) = fit_dimensions(w, h, target_width, MAX_SIDE);
-    if (tw, th) != (w, h) {
-        d.scale(tw as u16, th as u16).map_err(|e| e.to_string())?;
+/// Full-resolution decode; the resampler does all the scaling. Decoding straight to the
+/// target size in the DCT domain (jpeg-decoder's `scale`) cost 9–20 SSIMULACRA2 points on
+/// downscaled photos against a full-decode reference, and zune-jpeg's full decode was as
+/// fast or faster on everything but a 20 MP source (docs/research/2026-12-03-rust-pipeline).
+fn decode_jpeg(input: &[u8]) -> Res<(Pixels, Option<Vec<u8>>)> {
+    use zune_jpeg::zune_core::{colorspace::ColorSpace, options::DecoderOptions};
+    let mut d = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(input));
+    d.decode_headers().map_err(|e| e.to_string())?;
+    let (w, h) = d.dimensions().ok_or("jpeg: no header")?;
+    check_size(w as u32, h as u32)?;
+    // CMYK and YCCK need their ICC profile applied in CMYK, and greyscale stays one channel
+    // in sharp's output; sharp handles all three.
+    match d.input_colorspace() {
+        Some(ColorSpace::YCbCr | ColorSpace::RGB) => {}
+        other => return Err(unsupported(format!("jpeg colour space {other:?}"))),
     }
+    d.set_options(
+        DecoderOptions::default()
+            // strict: a truncated file errors instead of decoding with grey filler rows,
+            // as sharp (failOn: "warning") rejects it
+            .set_strict_mode(true)
+            .jpeg_set_out_colorspace(ColorSpace::RGB)
+            .set_max_width(w)
+            .set_max_height(h),
+    );
     let data = d.decode().map_err(|e| e.to_string())?;
-    let info = d.info().ok_or("jpeg: no header")?;
-    let (w, h) = (info.width as u32, info.height as u32);
-    let data = match info.pixel_format {
-        jpeg_decoder::PixelFormat::RGB24 => data,
-        jpeg_decoder::PixelFormat::L8 => data.iter().flat_map(|&l| [l, l, l]).collect(),
-        other => return Err(unsupported(format!("jpeg pixel format {other:?}"))),
-    };
-    let px = Pixels { width: w, height: h, channels: 3, data };
+    if data.len() != w * h * 3 {
+        return Err("jpeg: short decode".into());
+    }
+    let px = Pixels { width: w as u32, height: h as u32, channels: 3, data };
     Ok((px, d.icc_profile()))
 }
 
@@ -179,6 +186,13 @@ fn decode_png(input: &[u8]) -> Res<(Pixels, Option<Vec<u8>>)> {
     d.set_transformations(png::Transformations::normalize_to_color8());
     let mut r = d.read_info().map_err(|e| e.to_string())?;
     check_size(r.info().width, r.info().height)?;
+    // sharp keeps 16-bit and greyscale PNGs as they are; this prototype would widen or narrow them.
+    let info = r.info();
+    if info.bit_depth == png::BitDepth::Sixteen
+        || matches!(info.color_type, png::ColorType::Grayscale | png::ColorType::GrayscaleAlpha)
+    {
+        return Err(unsupported(format!("png {:?} at {:?}", info.color_type, info.bit_depth)));
+    }
     let icc = r.info().icc_profile.as_ref().map(|p| p.to_vec());
     let mut buf = vec![0; r.output_buffer_size().ok_or("png: too large")?];
     let f = r.next_frame(&mut buf).map_err(|e| e.to_string())?;
@@ -186,8 +200,6 @@ fn decode_png(input: &[u8]) -> Res<(Pixels, Option<Vec<u8>>)> {
     let (data, channels) = match f.color_type {
         png::ColorType::Rgb => (buf, 3),
         png::ColorType::Rgba => (buf, 4),
-        png::ColorType::Grayscale => (buf.iter().flat_map(|&l| [l, l, l]).collect(), 3),
-        png::ColorType::GrayscaleAlpha => (buf.chunks_exact(2).flat_map(|p| [p[0], p[0], p[0], p[1]]).collect(), 4),
         other => return Err(unsupported(format!("png colour type {other:?}"))),
     };
     Ok((Pixels { width: f.width, height: f.height, channels, data }, icc))
@@ -331,7 +343,10 @@ fn encode_avif(px: &Pixels, o: &Options) -> Res<Vec<u8>> {
         .with_speed(RAVIF_SPEED)
         // ravif defaults to 10-bit; the proxy ships 8-bit
         .with_bit_depth(ravif::BitDepth::Eight)
-        // one transform per request; the proxy's limiter decides how many run at once
+        // 4:2:0, as the proxy ships; added in vendor/ravif (3.6% smaller at 0.82x the CPU)
+        .with_chroma_420(true)
+        // one core per encode: rav1e single-threaded, and ravif's `threading` feature is off
+        // (Cargo.toml), so colour and alpha encode one after the other
         .with_num_threads(Some(1));
     let (w, h) = (px.width as usize, px.height as usize);
     let out = if px.channels == 4 {
@@ -405,7 +420,7 @@ mod tests {
     #[test]
     fn maps_avif_quality_monotonically() {
         let map = |q: f32| q + RAVIF_QUALITY_OFFSET_AT_50 * (100.0 - q) / 50.0;
-        assert_eq!(map(50.0), 65.0);
+        assert_eq!(map(50.0), 72.0);
         assert_eq!(map(100.0), 100.0);
         assert!(map(85.0) < map(90.0) && map(90.0) < map(99.0) && map(99.0) < 100.0);
     }

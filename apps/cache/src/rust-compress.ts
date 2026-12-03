@@ -57,7 +57,7 @@ export function loadRustAddon(): NativeAddon | null {
 export function compressWithRust(buffer: Buffer, options: NativeOptions): Promise<Buffer> {
   const native = loadRustAddon();
   if (!native) {
-    throw new Error(`COMPRESS_ENGINE=rust needs ${nativeAddonPath}: run npm run build:native`);
+    throw new Error(`the rust compress engine needs ${nativeAddonPath}: run npm run build:native`);
   }
   return native.compress(buffer, options);
 }

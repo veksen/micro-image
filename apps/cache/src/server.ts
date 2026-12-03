@@ -8,6 +8,7 @@ import {
   CompressEngine,
   compressWithRust,
   loadRustAddon,
+  nativeAddonPath,
   parseCompressEngine,
 } from "./rust-compress";
 import {
@@ -366,26 +367,31 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
 }
 
 /**
- * Encodes one variant. The Rust engine is a prototype (`rust-compress.ts`). Whatever it
- * refuses or fails on goes to sharp: WebP and GIF output, inputs it does not decode
- * (CMYK or arithmetic-coded JPEG, say), and inputs over its pixel limit. sharp then
- * encodes them, or rejects them as it always has.
+ * Encodes one variant. The Rust engine is a prototype (`rust-compress.ts`). WebP and GIF
+ * output go straight to sharp, since the Rust engine has no encoder for them. Whatever else
+ * it refuses or fails on also goes to sharp: inputs it does not decode (CMYK or greyscale
+ * JPEG, 16-bit PNG, say), and inputs over its pixel limit. sharp then encodes them, or
+ * rejects them as it always has. `onFallback` hears why.
  */
 export async function compress(
   buffer: Buffer,
   options: CompressOptions,
-  engine: CompressEngine = "sharp"
+  engine: CompressEngine = "sharp",
+  onFallback?: (error: unknown) => void
 ): Promise<Buffer> {
-  if (engine === "rust") {
+  if (engine === "rust" && rustOutputs.has(options.contentType ?? "image/jpeg")) {
     try {
       return await compressWithRust(buffer, options);
-    } catch {
-      // fall through to sharp
+    } catch (error) {
+      onFallback?.(error);
     }
   }
 
   return compressWithSharp(buffer, options);
 }
+
+/** Output formats the Rust engine encodes. */
+const rustOutputs = new Set(["image/avif", "image/png", "image/jpeg", "image/jpg"]);
 
 function compressWithSharp(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
   let sharpImage = sharp(buffer, options.noOpProfile ? { ignoreIcc: true } : {});
@@ -475,9 +481,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
   const engine = options.compressEngine ?? parseCompressEngine(process.env.COMPRESS_ENGINE);
   if (engine === "rust" && !loadRustAddon()) {
-    throw new Error(
-      "COMPRESS_ENGINE=rust but native/compress.node is missing: run npm run build:native"
-    );
+    throw new Error(`the rust compress engine needs ${nativeAddonPath}: run npm run build:native`);
   }
 
   /**
@@ -634,7 +638,12 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
                 quality: resolved.quality,
                 noOpProfile: probed.noOpProfile,
               },
-              engine
+              engine,
+              (err) =>
+                request.log.warn(
+                  { err, image: request.query.image },
+                  "rust engine fell back to sharp"
+                )
             )
           );
         } catch (error) {

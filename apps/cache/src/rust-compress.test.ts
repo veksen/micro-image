@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildServer, compress, maxHeight } from "./server";
 import { clearCache } from "./cache";
-import { loadRustAddon, nativeAddonPath, parseCompressEngine } from "./rust-compress";
+import {
+  compressWithRust as rust,
+  loadRustAddon,
+  nativeAddonPath,
+  parseCompressEngine,
+} from "./rust-compress";
 import { makeJpeg, makePng, makeWebp, startOrigin, type Origin } from "./test-helpers";
 
 describe("parseCompressEngine", () => {
@@ -28,6 +33,12 @@ if (!built) {
   );
 }
 
+/** GIF89a, 2x2 canvas, one 1x1 frame at (10, 1): it starts outside the logical screen. */
+const gifFrameOffCanvas = Buffer.from([
+  0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 2, 0, 2, 0, 0x80, 0, 0, 255, 0, 0, 0, 0, 255, 0x2c, 10, 0, 1,
+  0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0, 0x3b,
+]);
+
 /** A source with alpha, so the encoders have a fourth channel to keep or drop. */
 function makeAlphaPng(width = 400, height = 300): Promise<Buffer> {
   return sharp({
@@ -37,7 +48,33 @@ function makeAlphaPng(width = 400, height = 300): Promise<Buffer> {
     .toBuffer();
 }
 
-describe.skipIf(!built)("compress with the Rust engine", () => {
+/**
+ * Chroma subsampling from an AVIF's `av1C` box (AV1-ISOBMFF 2.3.3): the third byte after
+ * the box type holds, from its high bit, seq_tier_0, high_bitdepth, twelve_bit, monochrome,
+ * chroma_subsampling_x, chroma_subsampling_y.
+ */
+function av1Subsampling(avif: Buffer): { x: number; y: number } {
+  const at = avif.indexOf("av1C");
+  expect(at).toBeGreaterThan(0);
+  const flags = avif[at + 4 + 2]!;
+  return { x: (flags >> 3) & 1, y: (flags >> 2) & 1 };
+}
+
+/**
+ * These call the engine directly, so a Rust failure fails the test. Through
+ * `compress(..., "rust")` it would fall back to sharp and pass anyway.
+ */
+describe.skipIf(!built)("the Rust engine", () => {
+  it("encodes AVIF at 4:2:0, as the sharp path does", async () => {
+    const jpeg = await makeJpeg({ width: 400, height: 300, content: "noise", quality: 90 });
+
+    const fromRust = await rust(jpeg, { contentType: "image/avif", width: 200 });
+    const viaSharp = await compress(jpeg, { contentType: "image/avif", width: 200 });
+
+    expect(av1Subsampling(fromRust)).toEqual({ x: 1, y: 1 });
+    expect(av1Subsampling(viaSharp)).toEqual({ x: 1, y: 1 });
+  });
+
   it.each([
     ["image/avif", "heif"],
     ["image/jpeg", "jpeg"],
@@ -45,7 +82,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
   ])("encodes %s at the requested width", async (contentType, format) => {
     const jpeg = await makeJpeg({ width: 800, height: 600, content: "noise", quality: 90 });
 
-    const out = await compress(jpeg, { contentType, width: 320 }, "rust");
+    const out = await rust(jpeg, { contentType, width: 320 });
     const meta = await sharp(out).metadata();
 
     expect(meta.format).toBe(format);
@@ -58,7 +95,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
   ])("decodes %s input", async (_, make) => {
     const source = await make({ width: 640, height: 480, content: "gradient" });
 
-    const out = await compress(source, { contentType: "image/jpeg", width: 200 }, "rust");
+    const out = await rust(source, { contentType: "image/jpeg", width: 200 });
 
     expect((await sharp(out).metadata()).width).toBe(200);
   });
@@ -66,7 +103,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
   it("does not enlarge beyond the source width", async () => {
     const jpeg = await makeJpeg({ width: 100, height: 80 });
 
-    const out = await compress(jpeg, { contentType: "image/jpeg", width: 900 }, "rust");
+    const out = await rust(jpeg, { contentType: "image/jpeg", width: 900 });
 
     expect((await sharp(out).metadata()).width).toBe(100);
   });
@@ -74,7 +111,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
   it("fits a tall image inside the height cap", async () => {
     const tall = await makePng({ width: 100, height: maxHeight * 2, content: "flat" });
 
-    const out = await compress(tall, { contentType: "image/png" }, "rust");
+    const out = await rust(tall, { contentType: "image/png" });
     const meta = await sharp(out).metadata();
 
     expect([meta.width, meta.height]).toEqual([50, maxHeight]);
@@ -84,7 +121,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
     const png = await makeAlphaPng();
 
     for (const contentType of ["image/avif", "image/png"]) {
-      const out = await compress(png, { contentType, width: 200 }, "rust");
+      const out = await rust(png, { contentType, width: 200 });
       expect((await sharp(out).metadata()).hasAlpha).toBe(true);
     }
   });
@@ -92,12 +129,8 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
   it("blurs without changing the dimensions", async () => {
     const jpeg = await makeJpeg({ width: 400, height: 300, content: "noise", quality: 90 });
 
-    const plainOut = await compress(jpeg, { contentType: "image/png", width: 200 }, "rust");
-    const blurred = await compress(
-      jpeg,
-      { contentType: "image/png", width: 200, blur: 20 },
-      "rust"
-    );
+    const plainOut = await rust(jpeg, { contentType: "image/png", width: 200 });
+    const blurred = await rust(jpeg, { contentType: "image/png", width: 200, blur: 20 });
     const [plain, soft] = await Promise.all([plainOut, blurred].map((b) => sharp(b).stats()));
 
     expect((await sharp(blurred).metadata()).width).toBe(200);
@@ -113,7 +146,7 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
       .png()
       .toBuffer();
 
-    const fromRust = await sharp(await compress(p3, { contentType: "image/png" }, "rust"))
+    const fromRust = await sharp(await rust(p3, { contentType: "image/png" }))
       .raw()
       .toBuffer();
     const fromSharp = await sharp(await compress(p3, { contentType: "image/png" }))
@@ -125,6 +158,73 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
     expect(diff).toBeLessThanOrEqual(1);
   });
 
+  it("flattens alpha onto black for jpeg, as sharp does", async () => {
+    const clear = await sharp({
+      create: {
+        width: 16,
+        height: 16,
+        channels: 4,
+        background: { r: 255, g: 255, b: 255, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const out = await rust(clear, { contentType: "image/jpeg" });
+    const { channels } = await sharp(out).stats();
+
+    expect(channels.map((c) => Math.round(c.mean))).toEqual([0, 0, 0]);
+  });
+
+  it("decodes a static gif", async () => {
+    const gif = await sharp(await makePng({ width: 300, height: 200 }))
+      .gif()
+      .toBuffer();
+
+    const out = await rust(gif, { contentType: "image/png", width: 150 });
+    const meta = await sharp(out).metadata();
+
+    expect([meta.width, meta.height]).toEqual([150, 100]);
+  });
+
+  it("rejects a truncated jpeg rather than filling it in", async () => {
+    const jpeg = await makeJpeg({ width: 400, height: 300, content: "noise", quality: 90 });
+
+    await expect(
+      rust(jpeg.subarray(0, Math.floor(jpeg.length * 0.6)), { contentType: "image/png" })
+    ).rejects.toThrow(/./);
+  });
+
+  it("clips a gif frame placed outside its canvas", async () => {
+    const out = await rust(gifFrameOffCanvas, { contentType: "image/png" });
+    const meta = await sharp(out).metadata();
+
+    expect([meta.width, meta.height]).toEqual([2, 2]);
+  });
+
+  it.each([
+    [
+      "a greyscale png",
+      async () =>
+        sharp(await makePng())
+          .toColourspace("b-w")
+          .png()
+          .toBuffer(),
+    ],
+    [
+      "a 16-bit png",
+      async () =>
+        sharp(await makePng())
+          .toColourspace("rgb16")
+          .png()
+          .toBuffer(),
+    ],
+  ])("refuses %s, which sharp keeps as it is", async (_, make) => {
+    await expect(rust(await make(), { contentType: "image/png" })).rejects.toThrow(/unsupported/);
+  });
+});
+
+describe.skipIf(!built)("compress with the Rust engine, falling back to sharp", () => {
   it.each(["image/webp", "image/gif"])("hands %s output to sharp", async (contentType) => {
     const jpeg = await makeJpeg({ width: 400, height: 300 });
 
@@ -151,33 +251,25 @@ describe.skipIf(!built)("compress with the Rust engine", () => {
     expect((await sharp(out).metadata()).width).toBe(200);
   });
 
-  it("flattens alpha onto black for jpeg, as sharp does", async () => {
-    const clear = await sharp({
-      create: {
-        width: 16,
-        height: 16,
-        channels: 4,
-        background: { r: 255, g: 255, b: 255, alpha: 0 },
-      },
-    })
-      .png()
+  it("tells the caller why it fell back", async () => {
+    const cmyk = await sharp(await makeJpeg({ width: 64, height: 48 }))
+      .toColourspace("cmyk")
+      .jpeg()
       .toBuffer();
+    const reasons: unknown[] = [];
 
-    const out = await compress(clear, { contentType: "image/jpeg" }, "rust");
-    const { channels } = await sharp(out).stats();
+    await compress(cmyk, { contentType: "image/png" }, "rust", (error) => reasons.push(error));
 
-    expect(channels.map((c) => Math.round(c.mean))).toEqual([0, 0, 0]);
+    expect(reasons).toHaveLength(1);
+    expect(String(reasons[0])).toMatch(/unsupported: jpeg colour space/);
   });
 
-  it("decodes a static gif", async () => {
-    const gif = await sharp(await makePng({ width: 300, height: 200 }))
-      .gif()
-      .toBuffer();
+  it("sends webp output straight to sharp without trying Rust", async () => {
+    const reasons: unknown[] = [];
 
-    const out = await compress(gif, { contentType: "image/png", width: 150 }, "rust");
-    const meta = await sharp(out).metadata();
+    await compress(await makeJpeg(), { contentType: "image/webp" }, "rust", (e) => reasons.push(e));
 
-    expect([meta.width, meta.height]).toEqual([150, 100]);
+    expect(reasons).toEqual([]);
   });
 });
 
@@ -190,12 +282,6 @@ describe.skipIf(!built)("GET /cache with the Rust engine", () => {
     await origin?.close();
     clearCache();
   });
-
-  /** GIF89a, 2x2 canvas, one 1x1 frame at (10, 1): it starts outside the logical screen. */
-  const gifFrameOffCanvas = Buffer.from([
-    0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 2, 0, 2, 0, 0x80, 0, 0, 255, 0, 0, 0, 0, 255, 0x2c, 10, 0,
-    1, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0, 0x3b,
-  ]);
 
   it("survives a gif frame placed outside its canvas", async () => {
     origin = await startOrigin({
