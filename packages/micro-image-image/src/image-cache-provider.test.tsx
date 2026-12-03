@@ -36,7 +36,7 @@ describe("useImageCacheConfig — current behaviour", () => {
     const config = configIn({ provider: "ipx", cacheProxyUrl: "http://ipx" });
 
     expect(config.generateUrl({ url: "http://ipx", src: SRC, width: 300 })).toContain(
-      "/width_300/"
+      "/width_300,"
     );
   });
 
