@@ -5,6 +5,12 @@ import { probe } from "./is-animated";
 import { coalesce } from "./coalesce";
 import { createLimit, transformConcurrency } from "./limit";
 import {
+  CompressEngine,
+  compressWithRust,
+  loadRustAddon,
+  parseCompressEngine,
+} from "./rust-compress";
+import {
   createUpstream,
   parseTrustedOrigins,
   toUpstreamError,
@@ -359,7 +365,29 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
   }
 }
 
-export function compress(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
+/**
+ * Encodes one variant. The Rust engine is a prototype (`rust-compress.ts`). Whatever it
+ * refuses or fails on goes to sharp: WebP and GIF output, inputs it does not decode
+ * (CMYK or arithmetic-coded JPEG, say), and inputs over its pixel limit. sharp then
+ * encodes them, or rejects them as it always has.
+ */
+export async function compress(
+  buffer: Buffer,
+  options: CompressOptions,
+  engine: CompressEngine = "sharp"
+): Promise<Buffer> {
+  if (engine === "rust") {
+    try {
+      return await compressWithRust(buffer, options);
+    } catch {
+      // fall through to sharp
+    }
+  }
+
+  return compressWithSharp(buffer, options);
+}
+
+function compressWithSharp(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
   let sharpImage = sharp(buffer, options.noOpProfile ? { ignoreIcc: true } : {});
 
   // Always bounded, even with no width. See `maxHeight`.
@@ -412,6 +440,8 @@ export interface BuildServerOptions {
   trustedOrigins?: readonly string[];
   /** Image transforms allowed at once. Overrides `TRANSFORM_CONCURRENCY`. */
   transformConcurrency?: number;
+  /** Which library encodes. Overrides `COMPRESS_ENGINE`. */
+  compressEngine?: CompressEngine;
 }
 
 /**
@@ -442,6 +472,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
+
+  const engine = options.compressEngine ?? parseCompressEngine(process.env.COMPRESS_ENGINE);
+  if (engine === "rust" && !loadRustAddon()) {
+    throw new Error(
+      "COMPRESS_ENGINE=rust but native/compress.node is missing: run npm run build:native"
+    );
+  }
 
   /**
    * The upstream original for a source url, downloaded at most once while it is
@@ -588,13 +625,17 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
         try {
           compressedBuffer = await transform(() =>
-            compress(imageBuffer, {
-              contentType: outputMime,
-              width: resolved.width,
-              blur: resolved.blur,
-              quality: resolved.quality,
-              noOpProfile: probed.noOpProfile,
-            })
+            compress(
+              imageBuffer,
+              {
+                contentType: outputMime,
+                width: resolved.width,
+                blur: resolved.blur,
+                quality: resolved.quality,
+                noOpProfile: probed.noOpProfile,
+              },
+              engine
+            )
           );
         } catch (error) {
           // The bytes are already here and the client wants an image, so serve

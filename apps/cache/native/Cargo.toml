@@ -1,0 +1,32 @@
+[package]
+name = "micro_image_compress"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# A Node addon: `npm run build:native` copies the built library to compress.node.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fast_image_resize = "6.2.0"
+gif = "0.14.2"
+image-webp = "0.2.5"
+imgref = "1.12.3"
+jpeg-decoder = { version = "0.3.2", default-features = false }
+libblur = "0.24.0"
+moxcms = "0.9.2"
+mozjpeg-rs = "0.9.2"
+napi = { version = "3.16.3", features = ["napi4"] }
+napi-derive = "3.7.2"
+png = "0.18.1"
+ravif = "0.13.0"
+rgb = "0.8.53"
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
