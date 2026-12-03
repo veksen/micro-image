@@ -28,3 +28,7 @@ coverage-baseline
 coverage-comment.md
 apps/docs/bench/results/
 apps/docs/public/bench/
+
+# research scratch: large or temporary files next to a research folder
+docs/research/*/scratch/
+docs/research/**/target/
