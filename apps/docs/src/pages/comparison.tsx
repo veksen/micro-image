@@ -2,6 +2,10 @@ import React from "react";
 
 type Row = readonly React.ReactNode[];
 
+// Every column after the first gets a left rule, so side-by-side comparisons read as columns.
+const cellClass = (i: number) =>
+  i === 0 ? "py-2 pr-4" : "py-2 px-3 border-l border-mauve-4 dark:border-mauvedark-4";
+
 function Table({ head, rows }: { head: Row; rows: readonly Row[] }) {
   return (
     <div className="overflow-x-auto">
@@ -9,7 +13,7 @@ function Table({ head, rows }: { head: Row; rows: readonly Row[] }) {
         <thead>
           <tr className="border-b border-mauve-6 dark:border-mauvedark-6">
             {head.map((cell, i) => (
-              <th key={i} scope="col" className="py-2 pr-4 font-semibold align-bottom">
+              <th key={i} scope="col" className={`${cellClass(i)} font-semibold align-bottom`}>
                 {cell}
               </th>
             ))}
@@ -20,11 +24,11 @@ function Table({ head, rows }: { head: Row; rows: readonly Row[] }) {
             <tr key={r} className="border-b border-mauve-4 dark:border-mauvedark-4">
               {row.map((cell, c) =>
                 c === 0 ? (
-                  <th key={c} scope="row" className="py-2 pr-4 font-medium align-top">
+                  <th key={c} scope="row" className={`${cellClass(c)} font-medium align-top`}>
                     {cell}
                   </th>
                 ) : (
-                  <td key={c} className="py-2 pr-4 align-top">
+                  <td key={c} className={`${cellClass(c)} align-top whitespace-nowrap`}>
                     {cell}
                   </td>
                 )
