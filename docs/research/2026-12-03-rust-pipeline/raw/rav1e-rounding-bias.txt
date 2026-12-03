@@ -1,0 +1,7 @@
+corrected ravif, 4:2:0, speed 8, 8-bit; rav1e quantizer rounding offsets scaled; matched to shipped AVIF on SSIMULACRA2 (±0.5)
+none                       bytes vs shipped median +22.8%  vs unscaled  +0.0% [+0.0%,+0.0%]  butteraugli-3n vs shipped -4.9%  unmatched 0/10
+coefficient biases x0.8    bytes vs shipped median +25.0%  vs unscaled  +1.9% [-5.9%,+5.2%]  butteraugli-3n vs shipped -5.5%  unmatched 0/10
+coefficient biases x0.9    bytes vs shipped median +26.2%  vs unscaled  +2.8% [-2.3%,+4.6%]  butteraugli-3n vs shipped -7.0%  unmatched 0/10
+coefficient biases x1.1    bytes vs shipped median +24.7%  vs unscaled  +2.0% [-3.6%,+2.5%]  butteraugli-3n vs shipped -5.5%  unmatched 0/10
+end-of-block bias x0.8     bytes vs shipped median +24.8%  vs unscaled  -0.8% [-3.7%,+2.9%]  butteraugli-3n vs shipped -5.1%  unmatched 0/10
+end-of-block bias x1.2     bytes vs shipped median +24.5%  vs unscaled  +1.8% [-2.3%,+2.1%]  butteraugli-3n vs shipped -5.7%  unmatched 0/10

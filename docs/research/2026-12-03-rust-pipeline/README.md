@@ -201,7 +201,7 @@ The remaining ~21% gap to libaom is not reachable through rav1e's settings.
 
 rav1e derives the chroma quantizers from luma with a fixed log-domain offset. Its comment says
 the offset was optimized for CIEDE2000+PSNR (`src/rate.rs:508-523`). A scratch copy shifted both
-chroma quantizers (`harness/rav1e-0.8.1-chroma-offset.patch`, switched by
+chroma quantizers (`harness/rav1e-0.8.1-experiment.patch`, switched by
 `RAV1E_CHROMA_DELTA`). Each shift is matched on SSIMULACRA2 against 4:2:0 at speed 8
 (`raw/rav1e-chroma-offset.txt`):
 
@@ -221,6 +221,33 @@ chroma quantizers (`harness/rav1e-0.8.1-chroma-offset.patch`, switched by
 - **The switches in a scratch copy** of the vendored ravif (as of commit `e935e6a`, before the 4:2:0 option) are in
   `harness/ravif-vendored-experiment-switches.patch`: `RAVIF_420`, `RAVIF_TUNE`, `RAVIF_TXRATE`,
   `RAVIF_TXDIST`, `RAVIF_PART`, `RAVIF_FINEDIR` and `RAVIF_COMPLEX`.
+
+### Experiment: rav1e's quantizer rounding biases
+
+rav1e has no per-coefficient RD optimisation. It quantizes with fixed rounding offsets
+(`src/quantize/mod.rs:231-266`), and its comments say they were derived from measured bit costs
+"over several clips". libaom instead runs `av1_optimize_txb`, which takes 37% of its encode time
+here.
+
+The scratch rav1e scales those offsets (`RAV1E_BIAS_SCALE` for the coefficients,
+`RAV1E_EOB_SCALE` for the end-of-block decision; same patch). Scaling breaks `quantize`'s
+assumption that the coefficient at the end of block is nonzero: unpatched, it crashed with a
+bus error. So the patch recomputes the end of block from the coefficients actually kept.
+Results are matched on SSIMULACRA2 (`raw/rav1e-rounding-bias.txt`):
+
+| Scale                   | Bytes vs unscaled, median (range) |
+| ----------------------- | --------------------------------: |
+| coefficient biases ×0.8 |             +1.9% (−5.9 to +5.2%) |
+| coefficient biases ×0.9 |             +2.8% (−2.3 to +4.6%) |
+| coefficient biases ×1.1 |             +2.0% (−3.6 to +2.5%) |
+| end-of-block bias ×0.8  |             −0.8% (−3.7 to +2.9%) |
+| end-of-block bias ×1.2  |             +1.8% (−2.3 to +2.1%) |
+
+- **rav1e's fixed biases are near their best for these images.** No scale moves the median by
+  more than about 3%, and most move it the wrong way.
+- **Closing the ~21% gap needs real coefficient RD optimisation.** That means per-coefficient
+  decisions against a rate model, as libaom's `optimize_txb` makes them. It is new encoder code,
+  not a setting.
 
 ### Experiment: PNG with zlib-rs
 
