@@ -191,7 +191,9 @@ export default function DocsIndex() {
           <p className="mt-2 bg-mauve-3 dark:bg-mauvedark-3 text-mauve-12 dark:text-mauvedark-12 p-4 rounded-lg">
             Point <code>NEXT_PUBLIC_IMGPROXY_URL</code> at an imgproxy instance to render this
             example. micro-image generates unsigned URLs, so that instance has to run with no{" "}
-            <code>IMGPROXY_KEY</code> and no <code>IMGPROXY_SALT</code>.
+            <code>IMGPROXY_KEY</code> and no <code>IMGPROXY_SALT</code>. To serve AVIF and WebP, run
+            it with <code>IMGPROXY_AUTO_AVIF=true</code>, <code>IMGPROXY_AUTO_WEBP=true</code> and{" "}
+            <code>IMGPROXY_FORMAT_QUALITY=avif=50</code>.
           </p>
         )}
       </section>

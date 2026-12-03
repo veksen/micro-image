@@ -3,10 +3,12 @@ import { useImageCacheConfig } from "./image-cache-provider";
 import { IProviderOptions } from "./providers/base";
 
 /**
- * Sent for ipx and imgproxy when the caller sets no quality. The micro-image
- * proxy gets none, because it picks a quality per negotiated format (50 for
- * AVIF, 75 otherwise). Whether the other two should defer to their own
- * defaults is an open question: #90.
+ * Sent for ipx when the caller sets no quality. The micro-image proxy and
+ * imgproxy get none, because each picks a quality per negotiated format: the
+ * micro-image proxy uses 50 for AVIF and 75 otherwise, and imgproxy reads
+ * IMGPROXY_FORMAT_QUALITY. A fixed 75 would override both, and AVIF at 75 is
+ * larger than the JPEG it replaces. Whether ipx should also defer to its own
+ * defaults is still open: #90.
  */
 const thirdPartyDefaultQuality = 75;
 
@@ -164,7 +166,9 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
       cacheProxyUrl: config.cacheProxyUrl,
       generator: config.generateUrl,
       defaultGeneratorOptions: {
-        ...(config.provider === "micro-image" ? {} : { quality: thirdPartyDefaultQuality }),
+        ...(config.provider === "micro-image" || config.provider === "imgproxy"
+          ? {}
+          : { quality: thirdPartyDefaultQuality }),
         ...config.defaultGeneratorOptions,
         ...props.generatorOptions,
       },

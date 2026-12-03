@@ -31,7 +31,7 @@ describe("imgproxy generateUrl", () => {
     // an empty segment would leave "//" in the path, which imgproxy reads as an
     // empty processing option rather than as no options at all
     expect(generateUrl({ url: URL_BASE, src: SRC })).toBe(
-      `${URL_BASE}/insecure/aHR0cHM6Ly9leGFtcGxlLmNvbS9waG90b3MvY2F0LmpwZz92PTE.jpg`
+      `${URL_BASE}/insecure/aHR0cHM6Ly9leGFtcGxlLmNvbS9waG90b3MvY2F0LmpwZz92PTE`
     );
   });
 
@@ -39,9 +39,15 @@ describe("imgproxy generateUrl", () => {
     expect(generateUrl({ url: URL_BASE, src: SRC, blur: 5 })).toContain("bl:5");
   });
 
-  it("defaults the extension to jpg and honours an explicit format", () => {
-    expect(generateUrl({ url: URL_BASE, src: SRC })).toMatch(/\.jpg$/);
+  it("leaves the extension off by default so imgproxy negotiates the format", () => {
+    // an extension forces that output format whatever the Accept header says;
+    // without one, imgproxy can serve AVIF or WebP to a browser that takes them
+    expect(generateUrl({ url: URL_BASE, src: SRC })).toMatch(/\/[A-Za-z0-9_-]+$/);
+  });
+
+  it("keeps an explicit format as the extension", () => {
     expect(generateUrl({ url: URL_BASE, src: SRC, format: "webp" })).toMatch(/\.webp$/);
+    expect(generateUrl({ url: URL_BASE, src: SRC, format: "jpg" })).toMatch(/\.jpg$/);
   });
 });
 

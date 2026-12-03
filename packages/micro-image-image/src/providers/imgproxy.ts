@@ -60,13 +60,18 @@ export function generateUrl(options: ImgProxyOptions) {
     processingOption("bl", options.blur),
   ].filter((option) => option !== undefined);
 
-  const format = options.format || "jpg";
-
   // /%signature/%processing_options/%encoded_source_url.%extension — the
   // signature position is never empty: a deployment with no key and salt reads
   // the literal `insecure` there. Signed URLs are not generated here, because
   // the key would have to ship to the browser to compute the HMAC.
-  const path = ["insecure", ...processingOptions, `${encodeSourceUrl(options.src)}.${format}`];
+  //
+  // The extension is the output format, and it is optional
+  // (https://docs.imgproxy.net/usage/processing#source-url). It is emitted only
+  // when the caller asks for a format: with none, imgproxy picks the format
+  // itself, which is AVIF or WebP from the `Accept` header when the server runs
+  // with IMGPROXY_AUTO_AVIF / IMGPROXY_AUTO_WEBP, and the source format otherwise.
+  const extension = options.format ? `.${options.format}` : "";
+  const path = ["insecure", ...processingOptions, `${encodeSourceUrl(options.src)}${extension}`];
 
   return `${options.url}/${path.join("/")}`;
 }

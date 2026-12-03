@@ -153,17 +153,34 @@ describe("Image — first paint", () => {
     expect(img()!.srcset).toContain("width=100&quality=60 100w");
   });
 
-  it.each([
-    ["ipx", "quality_75"],
-    ["imgproxy", "/q:75/"],
-  ] as const)("still sends quality 75 to %s when the caller sets none", (provider, expected) => {
+  it("still sends quality 75 to ipx when the caller sets none", () => {
     const { container } = render(
-      <ImageCacheProvider provider={provider} cacheProxyUrl={PROXY}>
+      <ImageCacheProvider provider="ipx" cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" />
       </ImageCacheProvider>
     );
 
-    expect(container.querySelector("img")!.srcset).toContain(expected);
+    expect(container.querySelector("img")!.srcset).toContain("quality_75");
+  });
+
+  it("leaves quality out of imgproxy urls so the server picks it per format", () => {
+    const { container } = render(
+      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={PROXY}>
+        <Image src={SRC} width={800} height={600} alt="a cat" />
+      </ImageCacheProvider>
+    );
+
+    expect(container.querySelector("img")!.srcset).not.toContain("q:");
+  });
+
+  it("sends a quality the caller sets to imgproxy", () => {
+    const { container } = render(
+      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={PROXY}>
+        <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={{ quality: 60 }} />
+      </ImageCacheProvider>
+    );
+
+    expect(container.querySelector("img")!.srcset).toContain("/q:60/");
   });
 
   it("loads lazily by default and lets the browser size it with auto", () => {
