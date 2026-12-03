@@ -1,0 +1,7 @@
+Fidelity with each engine scored against a reference in its own geometry (sharp: uniform scale, fit inside; Rust: exact width x height). SSIMULACRA2 of the decoded+resized pixels.
+neom 400w: | sharp fast  | sharp slow 94.290 | rust(zune) 94.851
+neom 1200w: | sharp fast 92.743 | sharp slow 92.743 | rust(zune) 92.945
+hero 400w: | sharp fast  | sharp slow  | rust(zune) 94.838
+hero 1200w: | sharp fast 100.000 | sharp slow 100.000 | rust(zune) 93.698
+portrait 400w: | sharp fast 91.884 | sharp slow 100.000 | rust(zune) 95.019
+portrait 1200w: | sharp fast 100.000 | sharp slow 100.000 | rust(zune) 92.980

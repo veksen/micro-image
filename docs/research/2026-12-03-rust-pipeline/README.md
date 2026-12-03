@@ -4,12 +4,19 @@ Every stage of `compress()` has a permissively licensed Rust crate. Stock, they 
 PNG and large-JPEG decode (first table below). With the prototype's changes they stand like this:
 
 - **Changes:** a fixed and extended ravif, zune-jpeg full decode, and zlib-rs for PNG.
-- **JPEG and PNG:** match sharp on bytes, with equal or better quality.
-- **AVIF:** files are 15–23% bigger at equal quality. That gap is rav1e's.
+- **JPEG and PNG:** match sharp on bytes, given the same pixels.
+- **AVIF:** given identical pixels, the files are 22.8% bigger at matched SSIMULACRA2 and 13.8%
+  bigger at matched butteraugli (medians). That gap is rav1e's.
+  - libaom's still-image tools only pay on SSIMULACRA2.
+  - The metric-neutral gap is rav1e's core, about 14%.
 - **CPU on linux-x64, the deploy architecture:**
   - The Rust encoders use less CPU than sharp's `-Os` codecs: AVIF 0.67–0.8×, JPEG about 0.7×.
+  - Against an `-O3` libaom, which the hand-off measured as 36% faster on x86, Rust AVIF would
+    be at roughly parity to 1.25×. That is inferred, not measured.
   - Decoding a 20 MP JPEG costs 1.25–1.33×.
 - **CPU on arm64:** Rust AVIF costs 1.3–1.4× sharp.
+- **Pixel quality:** no claim either way. Each engine scores higher against a reference built with
+  its own resize geometry (see "Fidelity references are not neutral").
 - **Missing:** no permissive Rust crate has a usable lossy WebP encoder.
 
 **Measured on.**
@@ -17,8 +24,8 @@ PNG and large-JPEG decode (first table below). With the prototype's changes they
 - **When:** 2026-12-03, commit `ca28f53`.
 - **Machines:**
   - Apple M2 Max (arm64, 12 cores, macOS) for everything.
-  - A GitHub Actions `ubuntu-latest` runner for the linux-x64 rows (Intel Xeon 6975P-C, 4 vCPUs,
-    AVX-512; `raw/linux-x64-gha/host.txt`).
+  - GitHub Actions `ubuntu-latest` runners for the linux-x64 rows: an Intel Xeon 6975P-C (4 vCPUs,
+    AVX-512; `raw/linux-x64-gha/host.txt`) and an AMD EPYC 7763 (`raw/linux-x64-gha-run2/host.txt`).
 - **Tools:** Node 24.22.3, sharp 0.35.3, libvips 8.18.3, libaom 3.14.1, mozjpeg `0826579`, libwebp 1.6.0, Rust 1.98.
 
 ## Results
@@ -289,6 +296,29 @@ Each tool was switched off in turn through `avifenc` (libavif 1.4.2, libaom 3.15
 - **Caveat:** some ablation rows matched only 5–6 of 10 images within ±0.5 on integer quality
   steps; the closest point was used.
 
+#### Tightened: quantization matrices alone, on both metrics
+
+The ablation above removes QM from a configuration that still scores with QM-PSNR. A plain encoder
+like rav1e gaining QM is closer to "plain libaom + QM". Bytes are interpolated between the integer
+qualities that bracket the exact target (`harness/node/interp.mjs`, `raw/interp/`). A control
+showed `tune=iq` followed by `tune=ssim` gives byte-identical output to a bare `tune=ssim`.
+
+| Configuration                           | Bytes vs sharp, SSIMULACRA2 match | Bytes vs sharp, butteraugli match |
+| --------------------------------------- | --------------------------------: | --------------------------------: |
+| libaom `tune=iq` (sharp's settings)     |                             +0.3% |                             +0.4% |
+| libaom `tune=ssim` (plain)              |                            +13.9% |                             −0.0% |
+| libaom plain + QM                       |                            +10.7% |                             −2.4% |
+| libaom `tune=iq` without QM             |                            +12.6% |                                 — |
+| libaom `tune=iq` without variance boost |                             +7.8% |                                 — |
+| rav1e, the prototype's settings         |                            +24.2% |                            +13.8% |
+
+- **libaom's still-image tools pay only on SSIMULACRA2.** On butteraugli, plain libaom equals
+  `tune=iq`.
+- **QM alone is worth about 3% (SSIMULACRA2) and 2.4% (butteraugli) to a plain encoder.** That is
+  too little to justify writing QM into rav1e, so it was not built.
+- **The metric-neutral gap is rav1e's encoder core, about 14%.** Closing it is rav1e development:
+  search, coefficient RD and rate estimation, not a missing tool.
+
 ### Experiment: PNG with zlib-rs
 
 The png crate compresses through flate2. Enabling flate2's `zlib-rs` feature swaps miniz_oxide for
@@ -304,9 +334,11 @@ The harness writer is `rbench pngz`; its results are in `raw/png-zlibrs.txt`.
 
 ### JPEG decode fidelity
 
-The reference here is neutral: a full-resolution decode, then Lanczos3 on the raw pixels, so
-neither pipeline reproduces it exactly. Scores are SSIMULACRA2 of the decoded and resized pixels
-(`raw/decode-fidelity.txt`):
+The reference here is a full-resolution decode, then Lanczos3 on the raw pixels to an exact
+width × height. Scores are SSIMULACRA2 of the decoded and resized pixels
+(`raw/decode-fidelity.txt`). This reference shares the Rust engine's geometry (see "Fidelity
+references are not neutral" below), so the scores compare decode paths against each other, not
+against sharp:
 
 | Decode path                               | Fidelity  | CPU, docs photo → 400w / hero → 1200w |
 | ----------------------------------------- | --------- | ------------------------------------- |
@@ -315,10 +347,10 @@ neither pipeline reproduces it exactly. Scores are SSIMULACRA2 of the decoded an
 | zune-jpeg full decode                     | 93.0–95.0 | 210 / 32 ms                           |
 | sharp's own resize (shrink-on-load)       | 83.5–90.3 | 129 / 33 ms                           |
 
-- **Decoding straight to the target size loses detail.** It cost 9–20 points on downscales, so
-  the first prototype was encoding visibly softer pixels.
-- **The prototype now uses zune-jpeg full decode.** It has the best fidelity and the lowest CPU
-  on sources up to 4 MP. On the 20 MP docs photo it is about 10% slower than a 2×-target scaled
+- **Decoding straight to the target size diverges.** It scored 9–20 points below the other decode
+  paths on downscales, so the first prototype was encoding visibly different pixels.
+- **The prototype now uses zune-jpeg full decode.** Its fidelity matches jpeg-decoder's full
+  decode, and it has the lowest CPU on sources up to 4 MP. On the 20 MP docs photo it is about 10% slower than a 2×-target scaled
   decode.
 - **The reference is biased towards libjpeg at full size.** Where no scaling happens, it is
   libjpeg's own decode, so scores there (portrait at 1200w: Rust 93.0 against sharp's 100)
@@ -326,20 +358,47 @@ neither pipeline reproduces it exactly. Scores are SSIMULACRA2 of the decoded an
 
 ### End to end, after this round
 
-Measured through `compress()`, best of 3 CPU, SSIMULACRA2 against the neutral reference
-(`raw/e2e-after-zune.txt`):
+Measured through `compress()`, best of 3 CPU (`raw/e2e-after-zune.txt`):
 
-| Output        | Bytes, Rust/sharp | Quality                                            | CPU, Rust/sharp |
-| ------------- | ----------------- | -------------------------------------------------- | --------------- |
-| JPEG          | 0.99–1.02×        | Rust higher on 5 of 6 (+0.4 to +2.4)               | 0.79–1.46×      |
-| PNG           | 0.98–1.01×        | Rust's pixels 93–95 vs sharp's 83–90 on downscales | 0.81–1.45×      |
-| AVIF at 1200w | 1.15–1.23×        | equal (64.9 vs 65.3)                               | 1.30–1.39×      |
-| AVIF at 400w  | 1.32–1.41×        | Rust 2–4 points higher                             | 1.28–1.53×      |
+| Output        | Bytes, Rust/sharp | CPU, Rust/sharp |
+| ------------- | ----------------- | --------------- |
+| JPEG          | 0.99–1.02×        | 0.79–1.46×      |
+| PNG           | 0.98–1.01×        | 0.81–1.45×      |
+| AVIF at 1200w | 1.15–1.23×        | 1.30–1.39×      |
+| AVIF at 400w  | 1.32–1.41×        | 1.28–1.53×      |
 
-- **The highest ratios are on the 20 MP docs photo.** Most of that is its full-resolution decode.
+- **The quality column that was here is withdrawn.** Its reference shared the Rust engine's resize
+  geometry, which flattered Rust (next section). For AVIF bytes at equal quality, use the
+  identical-pixel sweeps above: +22.8% (SSIMULACRA2) and +13.8% (butteraugli).
+- **The highest CPU ratios are on the 20 MP docs photo.** Most of that is its full-resolution
+  decode.
 - **Rust output can be 1 px taller than sharp's.** The docs photo at 400w comes out 400×300
-  against 400×299. sharp's rounding depends on its shrink-on-load path, and the prototype rounds
-  plainly.
+  against 400×299. That is sharp's `fastShrinkOnLoad` default, which its docs say "can lead to a
+  slight moiré pattern or round-down of an auto-scaled dimension". With the option off, sharp
+  gives 400×300 too.
+
+### Fidelity references are not neutral
+
+Every "fidelity" score here compares pixels against a reference made by one particular resize.
+That reference decides the winner (`raw/sharp-fastshrinkonload.txt`,
+`raw/fidelity-own-geometry.txt`):
+
+- **Geometry.**
+  - **The fill reference matches Rust's geometry.** It resizes to an exact width × height, with
+    a slightly different scale per axis, as the Rust engine does.
+  - **sharp uses one uniform scale.** Against the fill reference its output is off by a fraction
+    of a pixel. Hero at 1200w scores 88.9 against the fill reference but 100 against a
+    uniform-scale reference, since that is the same operation.
+- **Decoder.** Both references decode with libjpeg. Rust decodes with zune-jpeg, whose chroma
+  upsampling differs, so Rust cannot reach 100 even without scaling (portrait at 1200w: 93.0).
+- **sharp's `fastShrinkOnLoad`** does cost it fidelity on large downscales.
+  - On the docs photo at 400w, sharp scores 83.5 with the option on and 90.5 with it off, both
+    against the fill reference, at the same CPU (131–133 ms).
+  - At the other sizes the option changes nothing measurable.
+  - Turning it off is a sharp setting, not a reason to switch engines.
+
+So these scores can rank decode paths within one engine. They cannot say which engine's pixels
+are better.
 
 ### On linux-x64, the deploy architecture
 
@@ -373,8 +432,10 @@ Per stage on x86 (`raw/linux-x64-gha/stages.txt`, `sharp-stages.txt`):
 
 - **Run 2 confirms it.** On the EPYC, Rust AVIF is 0.74–1.03× sharp's CPU everywhere except the
   20 MP photo at 400w (1.37×). JPEG and PNG land within 0.1–0.2× of run 1.
-- **The x86 AVIF result has two likely causes.** sharp's libaom is built `-Os`, and the
-  hand-off measured `-O3` as 36% faster on x86. rav1e has x86 assembly for kernels that run
+- **The x86 AVIF result is against sharp's `-Os` libaom.** The hand-off measured `-O3` as 36%
+  faster on x86. Scaling sharp's encode by 0.64 puts Rust's 0.67–0.8× at roughly 1.05–1.25×.
+  That is inferred, not measured.
+- **The x86 AVIF result has two likely causes.** One is the `-Os` build. rav1e has x86 assembly for kernels that run
   plain Rust on arm64. Neither cause was isolated.
 - **Output bytes match across architectures.** The Rust engine's output is byte-identical on
   arm64 and x86. sharp's AVIF differs slightly: 7,507 B on x86 against 7,530 B on arm64, for the
@@ -431,6 +492,11 @@ Per stage on x86 (`raw/linux-x64-gha/stages.txt`, `sharp-stages.txt`):
   - zune-jpeg's unreleased scaled decode
   - moxcms LUT support
   - the GIF quantisers
+- **Installed on the measurement Mac:** `cmake` (unused; the libaom source build was denied) and
+  `libavif` (its `avifenc`, with libaom 3.15.3, ran the libaom ablation), both from Homebrew.
+- **CI cost:**
+  - The Test job builds the Rust engine on every run: about 3.5 minutes, uncached.
+  - `rust-research.yml` runs about 15 minutes on every push that touches this folder's harness.
 - **Not run:**
   - an `-O3` libaom build (the download was denied), so the x86 comparison is against sharp's `-Os` codecs
   - rav1e at 4:2:0 (not expected to help, since libaom's own 4:2:0 is not smaller; inferred)
