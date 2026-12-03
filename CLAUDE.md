@@ -92,5 +92,6 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 - `VISION.md` — north star, architecture, non-goals, success criteria
 - `BUGS.md` — the bug ledger and the `it.fails` convention that tracks it
 - `docs/adr/` — architecture decisions, including eight still open
+- `docs/research/` — dated findings with their harness; the evidence ADRs cite
 - `.claude/rules/` — always-on: git workflow, research, mistakes
 - `.claude/skills/` — on-demand: testing conventions, the `ImageMeta` contract

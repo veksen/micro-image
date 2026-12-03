@@ -35,6 +35,15 @@ bugs from guessing at it (bogus `image_` modifier, unencoded source, padded base
 base64url, missing signature segment). Read the provider's URL documentation and verify
 against a running instance before changing a `generateUrl`.
 
+## Where findings go
+
+Findings someone will cite later go in `docs/research/YYYY-MM-DD-<slug>/`, in the shape
+`docs/research/README.md` gives: the answer, the commit and machine measured on, numbers with
+units, what was and wasn't checked, and how to reproduce. Start your own folder; never write
+into another agent's. Large or temporary files go in that folder's `scratch/`, which git
+ignores. Not in `/mnt/project-files`, `.context/`, or a folder outside the repo: those are seen
+by one machine and lost with it.
+
 ## Planning
 
 For non-trivial changes (>20 lines, new feature, architectural): write a plan stating what
