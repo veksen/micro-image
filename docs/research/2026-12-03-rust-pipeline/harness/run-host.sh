@@ -10,8 +10,11 @@ mkdir -p "$OUT" "$D/scratch/out"
 (cd $D/harness/rbench && cargo build --release -q)
 node $D/harness/node/prep.mjs > /dev/null
 # per-stage CPU of the prototype's own code
+# the path patch rewrites Cargo.lock's ravif entry, so the lockfile is put back afterwards
+cp $D/harness/rbench/Cargo.lock $D/scratch/Cargo.lock.saved
 (cd $D/harness/rbench && cargo build --release -q --features proto --target-dir ../../scratch/target-proto \
   --config 'patch.crates-io.ravif.path="../../../../../apps/cache/native/vendor/ravif"')
+cp $D/scratch/Cargo.lock.saved $D/harness/rbench/Cargo.lock
 for f in neom hero portrait; do for w in 400 1200; do for fmt in avif jpeg png; do
   echo "$f ${w}w $fmt | $($D/scratch/target-proto/release/rbench stages $D/scratch/inputs/$f.jpg image/$fmt $w 3)"
 done; done; done > "$OUT/stages.txt"

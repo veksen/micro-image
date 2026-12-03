@@ -1,21 +1,24 @@
 # Which Rust crates can rebuild the proxy's image compression, and where are the gaps?
 
-Every stage of `compress()` has a permissively licensed Rust crate. Today they match sharp only
-for some stages:
+Every stage of `compress()` has a permissively licensed Rust crate. Stock, they lag sharp on AVIF,
+PNG and large-JPEG decode (first table below). With the prototype's changes they stand like this:
 
-- **Matches or beats sharp:** JPEG encode (mozjpeg-rs), blur (libblur) and ICC (moxcms).
-- **Behind sharp:**
-  - AVIF (ravif): 11–28% more bytes at the median for equal perceptual quality, and 2.1–3.7× the CPU.
-  - JPEG decode of large sources (jpeg-decoder): 1.23–1.30× the CPU.
-  - Lossless PNG: no DEFLATE level matches sharp on both bytes and CPU.
+- **Changes:** a fixed and extended ravif, zune-jpeg full decode, and zlib-rs for PNG.
+- **JPEG and PNG:** match sharp on bytes, with equal or better quality.
+- **AVIF:** files are 15–23% bigger at equal quality. That gap is rav1e's.
+- **CPU on linux-x64, the deploy architecture:**
+  - The Rust encoders use less CPU than sharp's `-Os` codecs: AVIF 0.67–0.8×, JPEG about 0.7×.
+  - Decoding a 20 MP JPEG costs 1.25–1.33×.
+- **CPU on arm64:** Rust AVIF costs 1.3–1.4× sharp.
 - **Missing:** no permissive Rust crate has a usable lossy WebP encoder.
-
-A Rust pipeline works now. The cost is bytes on AVIF and a lossy-WebP gap.
 
 **Measured on.**
 
 - **When:** 2026-12-03, commit `ca28f53`.
-- **Machine:** Apple M2 Max (arm64, 12 cores, macOS), not the linux-x64 deploy target.
+- **Machines:**
+  - Apple M2 Max (arm64, 12 cores, macOS) for everything.
+  - A GitHub Actions `ubuntu-latest` runner for the linux-x64 rows (Intel Xeon 6975P-C, 4 vCPUs,
+    AVX-512; `raw/linux-x64-gha/host.txt`).
 - **Tools:** Node 24.22.3, sharp 0.35.3, libvips 8.18.3, libaom 3.14.1, mozjpeg `0826579`, libwebp 1.6.0, Rust 1.98.
 
 ## Results
@@ -182,6 +185,18 @@ in a scratch copy. Each is matched to shipped AVIF on SSIMULACRA2 across all 10 
   likely in what libaom spends its time on: coefficient RD optimisation, plus its still-image
   tuning. This is inferred from the profiles, not tested.
 
+With 4:2:0 on, the remaining rav1e options that trade CPU for bytes don't pay
+(`raw/ravif-intra-speed.txt`). Each is matched on SSIMULACRA2 against 4:2:0 at speed 8:
+
+| Option                   | Bytes, median (range) |   CPU |
+| ------------------------ | --------------------: | ----: |
+| fine directional intra   | −0.9% (−4.8 to +2.0%) | 1.44× |
+| complex prediction modes | −0.9% (−5.1 to −0.5%) | 1.82× |
+| speed 7                  |                    0% | 1.00× |
+| speed 6                  | −1.0% (−6.3 to +2.0%) | 1.46× |
+
+The remaining ~21% gap to libaom is not reachable through rav1e's settings.
+
 ### Experiment: PNG with zlib-rs
 
 The png crate compresses through flate2. Enabling flate2's `zlib-rs` feature swaps miniz_oxide for
@@ -234,6 +249,62 @@ Measured through `compress()`, best of 3 CPU, SSIMULACRA2 against the neutral re
   against 400×299. sharp's rounding depends on its shrink-on-load path, and the prototype rounds
   plainly.
 
+### On linux-x64, the deploy architecture
+
+`harness/run-host.sh` reruns the CPU measurements on any host. The
+`.github/workflows/rust-research.yml` workflow runs it on a GitHub Actions x86 runner. Shared
+runners are noisy, so only ratios within one run count.
+
+Two runner CPUs came up across runs. Run 1 was an Intel Xeon 6975P-C with AVX-512
+(`raw/linux-x64-gha/`). Run 2 was an AMD EPYC 7763, Zen 3 with AVX2 (`raw/linux-x64-gha-run2/`).
+
+Through `compress()`, best of 3 CPU, run 1 (`raw/linux-x64-gha/e2e.txt`):
+
+| Request                 | Rust/sharp CPU on x86 | Same on arm64 |
+| ----------------------- | --------------------: | ------------: |
+| hero → 1200w AVIF       |             **0.78×** |         1.31× |
+| portrait → 1200w AVIF   |             **0.78×** |         1.34× |
+| portrait → 400w AVIF    |             **0.73×** |         1.28× |
+| docs photo → 1200w AVIF |                 0.98× |         1.39× |
+| docs photo → 400w AVIF  |                 1.24× |         1.53× |
+| hero → 1200w PNG        |                 0.79× |         0.88× |
+| docs photo → 400w JPEG  |                 1.44× |         1.46× |
+
+Per stage on x86 (`raw/linux-x64-gha/stages.txt`, `sharp-stages.txt`):
+
+| Stage                                          |       Rust |      sharp | Rust/sharp |
+| ---------------------------------------------- | ---------: | ---------: | ---------: |
+| AVIF encode, 1200w                             | 374–382 ms | 456–479 ms |      ~0.8× |
+| AVIF encode, 400w                              |      54 ms |      80 ms |     ~0.67× |
+| JPEG encode, 1200w                             |      34 ms |      48 ms |      ~0.7× |
+| Decode (Rust) / decode + resize (sharp), 20 MP |     246 ms | 185–197 ms |      ~1.3× |
+
+- **Run 2 confirms it.** On the EPYC, Rust AVIF is 0.74–1.03× sharp's CPU everywhere except the
+  20 MP photo at 400w (1.37×). JPEG and PNG land within 0.1–0.2× of run 1.
+- **The x86 AVIF result has two likely causes.** sharp's libaom is built `-Os`, and the
+  hand-off measured `-O3` as 36% faster on x86. rav1e has x86 assembly for kernels that run
+  plain Rust on arm64. Neither cause was isolated.
+- **Output bytes match across architectures.** The Rust engine's output is byte-identical on
+  arm64 and x86. sharp's AVIF differs slightly: 7,507 B on x86 against 7,530 B on arm64, for the
+  docs photo at 400w.
+
+**Large-JPEG decode on x86** (run 2, `raw/linux-x64-gha-run2/decode-fidelity.txt`):
+
+| Source → target           | jpeg-decoder, scaled to 2× target | zune-jpeg, full | Fidelity (2× scaled / zune) |
+| ------------------------- | --------------------------------: | --------------: | --------------------------- |
+| docs photo (20 MP) → 400w |                            292 ms |          365 ms | 94.3 / 94.9                 |
+| docs photo → 1200w        |                            322 ms |          363 ms | 92.7 / 92.9                 |
+| hero (4.3 MP) → 400w      |                             40 ms |           54 ms | 91.3 / 94.8                 |
+| hero → 1200w              |                             51 ms |           45 ms | 93.7 / 93.7                 |
+
+- **Scaled decode would save 11–20% on 20 MP sources.** It costs at most 0.6 points there. On
+  mid-size sources it either costs fidelity or loses on time.
+- **It isn't used, because of threading.** jpeg-decoder decodes on extra threads for any image
+  wider than 128 px, whatever its height (`src/decoder.rs:245-259`; the check reads the width
+  twice). Its public API can't turn that off. That breaks the engine's one-core-per-request rule,
+  which the proxy's transform limiter depends on.
+- **The clean route is zune-jpeg's scaled decode, once it's released.**
+
 ## Checked and not checked
 
 - **Method:**
@@ -265,11 +336,11 @@ Measured through `compress()`, best of 3 CPU, SSIMULACRA2 against the neutral re
   - moxcms LUT support
   - the GIF quantisers
 - **Not run:**
-  - an `-O3` libaom build (the download was denied)
+  - an `-O3` libaom build (the download was denied), so the x86 comparison is against sharp's `-Os` codecs
   - rav1e at 4:2:0 (not expected to help, since libaom's own 4:2:0 is not smaller; inferred)
   - peak memory at 3 concurrent requests
   - GIF output
-  - x86 numbers
+  - x86 numbers outside the GitHub Actions runner; stock-crate x86 numbers (the first table is arm64)
   - what libaom's `AOM_TUNE_IQ` was tuned against
 
 ## Reproduce
@@ -304,6 +375,7 @@ python3 $D/harness/sync-proto.py                   # copies apps/cache/native's 
 (cd $D/harness/rbench && cargo build --release)
 (cd $D/harness/rbench && cargo build --release --features proto \
   --config 'patch.crates-io.ravif.path="../../../../../apps/cache/native/vendor/ravif"')
+# the patch rewrites Cargo.lock's ravif entry: restore the lockfile afterwards (run-host.sh does)
 $D/harness/rbench/target/release/rbench stages <input.jpg> image/avif 1200 3   # needs the proto build above
 node $D/harness/node/neutral-ref.mjs <input.jpg> <w> <h> <ref.png>  # full decode + Lanczos3 reference
 $D/harness/rbench/target/release/rbench jpeg <input.jpg> <width> <jdscaled|jdscaled2x|jdfull|zune> 3 <out.png>
