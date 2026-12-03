@@ -120,7 +120,12 @@ fn main() {
                 let (w, h) = if sw > tw { (tw, std::env::var("TH").ok().map(|v| v.parse().unwrap()).unwrap_or(((sh as f64) * tw as f64 / sw as f64).round().max(1.) as u32)) } else { (sw, sh) };
                 let src = fast_image_resize::images::Image::from_vec_u8(sw, sh, px, fast_image_resize::PixelType::U8x3).unwrap();
                 let mut dst = fast_image_resize::images::Image::new(w, h, fast_image_resize::PixelType::U8x3);
-                let opts = fast_image_resize::ResizeOptions::new().resize_alg(fast_image_resize::ResizeAlg::Convolution(fast_image_resize::FilterType::Lanczos3));
+                // RESIZE=ss<n>: box pre-shrink then Lanczos3 (fast_image_resize SuperSampling, multiplicity n)
+                let alg = match std::env::var("RESIZE").ok().and_then(|v| v.strip_prefix("ss").and_then(|n| n.parse::<u8>().ok())) {
+                    Some(n) => fast_image_resize::ResizeAlg::SuperSampling(fast_image_resize::FilterType::Lanczos3, n),
+                    None => fast_image_resize::ResizeAlg::Convolution(fast_image_resize::FilterType::Lanczos3),
+                };
+                let opts = fast_image_resize::ResizeOptions::new().resize_alg(alg);
                 fast_image_resize::Resizer::new().resize(&src, &mut dst, &opts).unwrap();
                 (w, h, dst.into_vec())
             });

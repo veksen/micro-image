@@ -27,6 +27,18 @@ for f in neom hero portrait; do for w in 400 1200; do
     echo "$f ${w}w sharp encode $fmt $(node $D/harness/node/enc.mjs $D/scratch/refs/${f}_$w.png $fmt "$o" 3 $D/scratch/out/s.$fmt)"
   done
 done; done > "$OUT/sharp-stages.txt"
+# JPEG decode + resize options: CPU and fidelity against the neutral reference
+B=$D/harness/rbench/target/release/rbench
+for f in neom hero portrait; do for w in 400 1200; do
+  dims=$($B jpeg $D/scratch/inputs/$f.jpg $w jdfull 1 $D/scratch/out/d.png | cut -d' ' -f1)
+  node $D/harness/node/neutral-ref.mjs $D/scratch/inputs/$f.jpg ${dims%x*} ${dims#*x} $D/scratch/out/nref.png
+  line="$f ${w}w ($dims):"
+  for m in jdscaled jdscaled2x jdfull zune; do
+    o=$($B jpeg $D/scratch/inputs/$f.jpg $w $m 3 $D/scratch/out/d_$m.png)
+    line="$line | $m $(echo $o | cut -d' ' -f2) ms $($B metric $D/scratch/out/nref.png $D/scratch/out/d_$m.png | cut -d' ' -f1)"
+  done
+  echo "$line"
+done; done > "$OUT/decode-fidelity.txt"
 # end to end through compress()
 (cd apps/cache && npx vite-node ../../$D/harness/node/e2e.mts) > "$OUT/e2e.txt"
 echo "wrote $OUT"
