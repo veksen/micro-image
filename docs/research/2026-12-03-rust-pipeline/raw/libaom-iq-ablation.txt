@@ -1,0 +1,8 @@
+libaom 3.15.3 via avifenc, speed 6, 4:2:0, 8-bit, 1 thread; matched to shipped sharp AVIF on SSIMULACRA2 (±0.5)
+tune=iq (all on)                     bytes vs shipped sharp  +0.5% [-0.1%,+1.0%]  vs tune=iq  +0.0% [+0.0%,+0.0%]  unmatched 0/10
+tune=ssim (iq tools off)             bytes vs shipped sharp +16.3% [-3.8%,+19.9%]  vs tune=iq +15.9% [-3.9%,+19.1%]  unmatched 2/10
+iq without quantization matrices     bytes vs shipped sharp +14.0% [+6.5%,+40.1%]  vs tune=iq +13.8% [+5.9%,+38.7%]  unmatched 5/10
+iq without variance-boost delta-q    bytes vs shipped sharp +10.7% [+2.4%,+13.6%]  vs tune=iq +10.1% [+2.3%,+13.2%]  unmatched 4/10
+iq without chroma delta-q            bytes vs shipped sharp  +4.0% [-2.8%,+8.4%]  vs tune=iq  +3.4% [-2.9%,+7.4%]  unmatched 5/10
+iq with sharpness 0                  bytes vs shipped sharp  +0.8% [-9.4%,+2.3%]  vs tune=iq  +0.2% [-10.3%,+1.9%]  unmatched 2/10
+rav1e (vendored ravif, 4:2:0, speed 8) vs tune=iq +22.2% [+14.6%,+39.3%]   vs tune=ssim  +8.5% [-1.1%,+44.9%]

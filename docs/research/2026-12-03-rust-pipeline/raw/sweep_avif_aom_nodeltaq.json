@@ -1,0 +1,172 @@
+[
+  {
+    "ref": "hero_400",
+    "shipped": {
+      "bytes": 7473,
+      "ssim2": 68.49,
+      "ba": 3.8584,
+      "bp": 1.5739
+    },
+    "aom-nodeltaq": {
+      "q": 61,
+      "bytes": 8159,
+      "ssim2": 69.041,
+      "ba": 3.6169,
+      "bp": 1.4273,
+      "matched": false
+    }
+  },
+  {
+    "ref": "hero_1200",
+    "shipped": {
+      "bytes": 52513,
+      "ssim2": 65.999,
+      "ba": 4.0271,
+      "bp": 1.4458
+    },
+    "aom-nodeltaq": {
+      "q": 63,
+      "bytes": 58368,
+      "ssim2": 66.529,
+      "ba": 3.0367,
+      "bp": 1.3153,
+      "matched": false
+    }
+  },
+  {
+    "ref": "neom_400",
+    "shipped": {
+      "bytes": 7530,
+      "ssim2": 68.007,
+      "ba": 3.7171,
+      "bp": 1.5632
+    },
+    "aom-nodeltaq": {
+      "q": 59,
+      "bytes": 7708,
+      "ssim2": 68.186,
+      "ba": 3.4746,
+      "bp": 1.4847,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_1200",
+    "shipped": {
+      "bytes": 51813,
+      "ssim2": 65.556,
+      "ba": 4.2948,
+      "bp": 1.5243
+    },
+    "aom-nodeltaq": {
+      "q": 63,
+      "bytes": 57372,
+      "ssim2": 65.87,
+      "ba": 3.5663,
+      "bp": 1.3617,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_400",
+    "shipped": {
+      "bytes": 15522,
+      "ssim2": 64.631,
+      "ba": 4.3213,
+      "bp": 1.6308
+    },
+    "aom-nodeltaq": {
+      "q": 59,
+      "bytes": 17066,
+      "ssim2": 65.369,
+      "ba": 3.3355,
+      "bp": 1.4722,
+      "matched": false
+    }
+  },
+  {
+    "ref": "portrait_1200",
+    "shipped": {
+      "bytes": 110212,
+      "ssim2": 66.567,
+      "ba": 4.0467,
+      "bp": 1.3833
+    },
+    "aom-nodeltaq": {
+      "q": 62,
+      "bytes": 125223,
+      "ssim2": 67.216,
+      "ba": 3.2077,
+      "bp": 1.2739,
+      "matched": false
+    }
+  },
+  {
+    "ref": "fixture_400",
+    "shipped": {
+      "bytes": 4147,
+      "ssim2": 78.575,
+      "ba": 2.8708,
+      "bp": 1.2849
+    },
+    "aom-nodeltaq": {
+      "q": 67,
+      "bytes": 4257,
+      "ssim2": 78.906,
+      "ba": 3.0811,
+      "bp": 1.3007,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_1200",
+    "shipped": {
+      "bytes": 27740,
+      "ssim2": 70.115,
+      "ba": 3.4243,
+      "bp": 1.2981
+    },
+    "aom-nodeltaq": {
+      "q": 69,
+      "bytes": 30836,
+      "ssim2": 70.415,
+      "ba": 3.5462,
+      "bp": 1.2914,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_400",
+    "shipped": {
+      "bytes": 7492,
+      "ssim2": 68.825,
+      "ba": 3.9649,
+      "bp": 1.5822
+    },
+    "aom-nodeltaq": {
+      "q": 61,
+      "bytes": 8182,
+      "ssim2": 69.292,
+      "ba": 3.4499,
+      "bp": 1.4164,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_1200",
+    "shipped": {
+      "bytes": 52874,
+      "ssim2": 65.95,
+      "ba": 3.9915,
+      "bp": 1.4489
+    },
+    "aom-nodeltaq": {
+      "q": 63,
+      "bytes": 58654,
+      "ssim2": 66.27,
+      "ba": 3.3377,
+      "bp": 1.3222,
+      "matched": true
+    }
+  }
+]

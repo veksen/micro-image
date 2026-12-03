@@ -249,6 +249,46 @@ Results are matched on SSIMULACRA2 (`raw/rav1e-rounding-bias.txt`):
   decisions against a rate model, as libaom's `optimize_txb` makes them. It is new encoder code,
   not a setting.
 
+### Experiment: which libaom tools make the difference
+
+sharp runs libaom with `tune=iq`. In libaom 3.14.1 that turns on still-image tools
+(`av1/av1_cx_iface.c:1937-1976`):
+
+- quantization matrices with levels chosen for SSIMULACRA2
+- variance-boost delta-q
+- chroma delta-q
+- sharpness 7
+- a QM-PSNR distortion metric
+- adaptive CDEF
+
+Its comments say the settings were tuned for SSIMULACRA2. That is the metric these comparisons
+match on, so SSIMULACRA2 matching favours libaom, and the butteraugli-matched gap is the fairer
+number.
+
+Each tool was switched off in turn through `avifenc` (libavif 1.4.2, libaom 3.15.3, speed 6,
+4:2:0, 8-bit, one thread; `harness/node/avifenc.sh`), matched on SSIMULACRA2
+(`raw/libaom-iq-ablation.txt`):
+
+| libaom configuration                    |                         Bytes vs `tune=iq`, median (range) |
+| --------------------------------------- | ---------------------------------------------------------: |
+| `tune=iq`                               |                        0% (+0.5% vs sharp's shipped files) |
+| `tune=ssim` (all still-image tools off) |                                    +15.9% (−3.9 to +19.1%) |
+| without quantization matrices           |                                    +13.8% (+5.9 to +38.7%) |
+| without variance-boost delta-q          |                                    +10.1% (+2.3 to +13.2%) |
+| without chroma delta-q                  |                                      +3.4% (−2.9 to +7.4%) |
+| sharpness 0                             |                                                      +0.2% |
+| **rav1e, the prototype's settings**     | **+22.2%** (+14.6 to +39.3%), and **+8.5%** vs `tune=ssim` |
+
+- **About 14 of rav1e's 22 points are libaom's still-image tools.** Against libaom with those
+  tools off, rav1e is 8.5% behind.
+- **The tools overlap, so their shares don't add.** Quantization matrices are the largest single
+  lever.
+- **rav1e has none of them.** It writes "no qm" into every frame header (`src/header.rs:754`) and
+  never sends delta-q. It does run segmentation-based adaptive quantization at speed 8
+  (`SegmentationLevel::Complex`), which plays a similar role to variance boost.
+- **Caveat:** some ablation rows matched only 5–6 of 10 images within ±0.5 on integer quality
+  steps; the closest point was used.
+
 ### Experiment: PNG with zlib-rs
 
 The png crate compresses through flate2. Enabling flate2's `zlib-rs` feature swaps miniz_oxide for
@@ -397,7 +437,6 @@ Per stage on x86 (`raw/linux-x64-gha/stages.txt`, `sharp-stages.txt`):
   - peak memory at 3 concurrent requests
   - GIF output
   - x86 numbers outside the GitHub Actions runner; stock-crate x86 numbers (the first table is arm64)
-  - what libaom's `AOM_TUNE_IQ` was tuned against
 
 ## Reproduce
 
