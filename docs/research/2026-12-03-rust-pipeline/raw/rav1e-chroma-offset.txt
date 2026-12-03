@@ -1,0 +1,6 @@
+corrected ravif, 4:2:0, speed 8, 8-bit; rav1e chroma quantizer shifted by N log2 steps; matched to shipped AVIF on SSIMULACRA2 (±0.5)
+shift     0: bytes vs shipped median +22.8% [+15.0%,+40.2%]  vs no shift  +0.0% [+0.0%,+0.0%]  butteraugli-3n vs shipped -4.9%  unmatched 0/10
+shift  -0.5: bytes vs shipped median +27.6% [+16.6%,+46.8%]  vs no shift  +2.6% [-3.6%,+5.2%]  butteraugli-3n vs shipped -2.6%  unmatched 1/10
+shift +0.25: bytes vs shipped median +26.6% [+15.9%,+47.9%]  vs no shift  +2.5% [-3.6%,+5.4%]  butteraugli-3n vs shipped -7.8%  unmatched 0/10
+shift  +0.5: bytes vs shipped median +29.1% [+15.9%,+88.8%]  vs no shift  +5.0% [-5.3%,+34.6%]  butteraugli-3n vs shipped -8.0%  unmatched 0/10
+shift  +1.0: bytes vs shipped median +35.7% [+22.5%,+141.8%]  vs no shift +11.7% [-4.4%,+72.4%]  butteraugli-3n vs shipped -8.7%  unmatched 3/10

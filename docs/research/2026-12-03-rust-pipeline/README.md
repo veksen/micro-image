@@ -197,6 +197,31 @@ With 4:2:0 on, the remaining rav1e options that trade CPU for bytes don't pay
 
 The remaining ~21% gap to libaom is not reachable through rav1e's settings.
 
+### Experiment: rav1e's chroma quantizer offset
+
+rav1e derives the chroma quantizers from luma with a fixed log-domain offset. Its comment says
+the offset was optimized for CIEDE2000+PSNR (`src/rate.rs:508-523`). A scratch copy shifted both
+chroma quantizers (`harness/rav1e-0.8.1-chroma-offset.patch`, switched by
+`RAV1E_CHROMA_DELTA`). Each shift is matched on SSIMULACRA2 against 4:2:0 at speed 8
+(`raw/rav1e-chroma-offset.txt`):
+
+| Chroma shift (log2 steps) | Bytes vs no shift, median (range) | Butteraugli vs shipped |
+| ------------------------- | --------------------------------: | ---------------------: |
+| −0.5 (finer chroma)       |             +2.6% (−3.6 to +5.2%) |                  −2.6% |
+| 0                         |                                0% |                  −4.9% |
+| +0.25                     |             +2.5% (−3.6 to +5.4%) |                  −7.8% |
+| +0.5                      |            +5.0% (−5.3 to +34.6%) |                  −8.0% |
+| +1.0                      |           +11.7% (−4.4 to +72.4%) |                  −8.7% |
+
+- **rav1e's offset is already the byte-optimal one for SSIMULACRA2.** Shifting it either way
+  costs bytes.
+- **What's left is rav1e's coefficient search.** The ~21% gap to libaom isn't in its settings or
+  its chroma tuning. libaom spends 37% of its time there. Closing the gap means changing
+  rav1e's encoder, not configuring it.
+- **The switches in a scratch copy** of the vendored ravif (as of commit `e935e6a`, before the 4:2:0 option) are in
+  `harness/ravif-vendored-experiment-switches.patch`: `RAVIF_420`, `RAVIF_TUNE`, `RAVIF_TXRATE`,
+  `RAVIF_TXDIST`, `RAVIF_PART`, `RAVIF_FINEDIR` and `RAVIF_COMPLEX`.
+
 ### Experiment: PNG with zlib-rs
 
 The png crate compresses through flate2. Enabling flate2's `zlib-rs` feature swaps miniz_oxide for
@@ -304,6 +329,10 @@ Per stage on x86 (`raw/linux-x64-gha/stages.txt`, `sharp-stages.txt`):
   twice). Its public API can't turn that off. That breaks the engine's one-core-per-request rule,
   which the proxy's transform limiter depends on.
 - **The clean route is zune-jpeg's scaled decode, once it's released.**
+- **A newer x86 target wouldn't help.** zune-jpeg already detects AVX2 at runtime for its IDCT
+  (`src/idct/avx2.rs`). Only one upsampler path needs a compile-time flag
+  (`src/upsampler.rs:204`). Both together are about 2% of decode time; the rest is scalar
+  entropy decoding.
 
 ## Checked and not checked
 
