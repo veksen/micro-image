@@ -2,6 +2,8 @@
 //! Every timing is process CPU (user+sys via getrusage), best of N, from in-memory pixels.
 use std::{env, fs, time::Instant};
 
+mod proto;
+
 mod util {
     pub fn cpu_ms() -> f64 {
         unsafe {
@@ -217,6 +219,34 @@ fn main() {
             });
             fs::write(&a[5], &out).unwrap();
             println!("{} {cpu:.1} {wall:.1}", out.len());
+        }
+        // stages <in> <image/avif|image/jpeg|image/png> <width> <runs>
+        // Times each stage of the prototype's pipeline (proto.rs, generated from
+        // apps/cache/native). Prints best CPU ms per stage over <runs>.
+        "stages" => {
+            let input = fs::read(&a[2]).unwrap();
+            let o = proto::Options { content_type: a[3].clone(), width: a[4].parse().unwrap(), blur: None, quality: None, no_op_profile: false };
+            let runs: usize = a[5].parse().unwrap();
+            let mut best = [f64::MAX; 4];
+            let mut bytes = 0;
+            for _ in 0..runs {
+                let t = cpu_ms();
+                let (mut px, icc) = proto::decode(&input, o.width).unwrap();
+                let t1 = cpu_ms();
+                if let Some(icc) = icc { proto::to_srgb(&mut px, &icc).unwrap(); }
+                let t2 = cpu_ms();
+                let px = proto::fit_inside(px, o.width, proto::MAX_SIDE).unwrap();
+                let t3 = cpu_ms();
+                let out = match o.content_type.as_str() {
+                    "image/avif" => proto::encode_avif(&px, &o),
+                    "image/png" => proto::encode_png(&px, &o),
+                    _ => proto::encode_jpeg(&px, &o),
+                }.unwrap();
+                let t4 = cpu_ms();
+                bytes = out.len();
+                for (i, d) in [t1 - t, t2 - t1, t3 - t2, t4 - t3].into_iter().enumerate() { best[i] = best[i].min(d); }
+            }
+            println!("decode {:.1} icc {:.1} resize {:.1} encode {:.1} total {:.1} bytes {bytes}", best[0], best[1], best[2], best[3], best.iter().sum::<f64>());
         }
         _ => panic!("unknown subcommand"),
     }

@@ -48,6 +48,114 @@ Notes:
   | zune-jpeg full decode      |   108–119 MB |
   | jpeg-decoder scaled decode |     45–54 MB |
 
+## Where the prototype's time goes
+
+Per-stage CPU of the prototype's own code (`rbench stages`, best of 3, `raw/stages.txt`) against
+sharp. Sharp's decode column is its fused decode and resize:
+
+| Request                 | Rust total | Decode, Rust / sharp | Encode, Rust / sharp | Resize + ICC |
+| ----------------------- | ---------: | -------------------- | -------------------- | -----------: |
+| docs photo → 1200w AVIF |     807 ms | 169 / 143 ms         | **625 / 243 ms**     |        12 ms |
+| hero → 1200w AVIF       |     652 ms | 27 / 33 ms           | **625 / 251 ms**     |         0 ms |
+| portrait → 1200w AVIF   |   1,105 ms | 19 / 12 ms           | **1,087 / 430 ms**   |         0 ms |
+| docs photo → 1200w JPEG |     208 ms | 168 / 143 ms         | 27 / 38 ms           |        12 ms |
+| hero → 1200w PNG        |     150 ms | 27 / 33 ms           | **123 / 62 ms**      |         0 ms |
+
+AVIF encode is 77–98% of every Rust AVIF request.
+
+### Inside the slow stages
+
+The profiles come from macOS `sample` and count only busy samples. They are in
+`raw/profile-*.txt`.
+
+**AVIF encode, hero at 1200w:**
+
+| Work                                     | rav1e via ravif 0.13 (q65) | libaom 3.14.1 via sharp (q50, effort 3) |
+| ---------------------------------------- | -------------------------: | --------------------------------------: |
+| Loop restoration                         |                  **22.6%** |                            none sampled |
+| Loop-filter queue, deblock, CDEF         |                      13.7% |                                    2.8% |
+| Entropy coding and rate estimation       |                      16.4% |                                   11.4% |
+| Quantise and coefficient RD optimisation |                      12.3% |                                   37.0% |
+| Intra prediction and mode decision       |                       8.3% |                                   11.3% |
+| Transforms                               |                       8.0% |                                    8.8% |
+| ML search pruning                        |                          — |                                    5.0% |
+
+- **libaom does no loop restoration here.** Its all-intra speed features disable both
+  loop-restoration filters from speed 5 up (`av1/encoder/speed_features.c:519-520`, v3.14.1).
+  sharp's effort 3 runs libaom at speed 6.
+- **rav1e does it because of ravif's settings.** ravif 0.13.0 turns loop restoration and CDEF on
+  when `low_quality` is true, which it computes as `quantizer < quality_to_quantizer(55.)`.
+  - The quantizer falls as quality rises, so `low_quality` is true above quality 55.
+  - The adjacent comment says the filters are "hardly any help for hi-q images".
+  - `high_quality` (`quantizer > quality_to_quantizer(80.)`) is true below quality 80, with the
+    same inversion.
+  - Both are in `src/av1encoder.rs`, `SpeedTweaks::from_my_preset`.
+- **On arm64 these stages run plain-Rust fallbacks.** Loop restoration (`lrf::rust`) and intra
+  prediction (`predict::rust`) have no NEON code. The forward transform does.
+
+**JPEG decode, docs photo at 400w:**
+
+| Work                                            | Share |
+| ----------------------------------------------- | ----: |
+| Progressive AC refinement (`refine_non_zeroes`) | 60.5% |
+| First decode pass                               | 25.0% |
+| Huffman                                         | 10.8% |
+| IDCT, colour conversion and upsampling          |  1.6% |
+
+The cost is entropy decoding, all of which happens before scaling.
+
+**PNG encode, hero at 1200w:**
+
+| Work                  | Share |
+| --------------------- | ----: |
+| DEFLATE (miniz_oxide) | 97.8% |
+| Row filtering         |  1.5% |
+
+For comparison, sharp's build ships zlib-ng 2.3.3.
+
+### Experiment: ravif's loop-filter settings
+
+ravif 0.13.0 was patched locally (`harness/ravif-0.13.0-experiment.patch`, switched by
+`RAVIF_EXP`). Each variant was matched to shipped AVIF on SSIMULACRA2, at speed 8, 8-bit, across
+all 10 references (`raw/ravif-lr-experiment.txt`).
+
+| Variant                       | Bytes vs shipped, median | CPU vs unpatched, median | Butteraugli vs shipped, median |
+| ----------------------------- | -----------------------: | -----------------------: | -----------------------------: |
+| unpatched                     |                   +28.5% |                    1.00× |                          −7.4% |
+| loop restoration off          |                   +27.3% |                    0.72× |                          −6.8% |
+| loop restoration and CDEF off |                   +27.2% |                    0.68× |                          −4.2% |
+| both conditions corrected     |                   +27.2% |    **0.65×** (0.61–0.68) |                          −3.3% |
+
+Butteraugli is the 3-norm; lower is better.
+
+- **Correcting the conditions cuts encode CPU by about a third.** Files at matched SSIMULACRA2
+  come out about 1% smaller. Hero at 1200w falls from 651 ms to 411 ms, against libaom's 251 ms.
+- **Control check:** with the switch unset, the patched build's output is byte-identical to stock
+  ravif.
+- **The byte gap to libaom stays at +27%,** so it is not caused by these settings.
+
+**Profile of the corrected variant** (`raw/profile-rav1e-fixed.txt`):
+
+| Work                               | Share |
+| ---------------------------------- | ----: |
+| Entropy coding and rate estimation | 29.1% |
+| Quantise                           | 18.7% |
+| Intra prediction (plain Rust)      | 15.2% |
+| Transforms                         | 14.5% |
+| Loop filters                       |  5.6% |
+
+In time, against libaom's ~251 ms:
+
+| Work                               |   rav1e | libaom |
+| ---------------------------------- | ------: | -----: |
+| Entropy coding and rate estimation | ~120 ms | ~28 ms |
+| Intra prediction                   |  ~62 ms | ~28 ms |
+| Transforms                         |  ~60 ms | ~22 ms |
+
+The rav1e symbols in its rate-estimation path (`WriterCounter`, `symbol_with_update`) suggest it
+counts bits by running the entropy coder, where libaom reads cost tables (`av1_cost_coeffs_txb`).
+That is a reading of symbol names, not a verified design comparison.
+
 ## Checked and not checked
 
 - **Method:**
@@ -110,6 +218,18 @@ The CPU tables in `raw/timing_*.txt` came from one-off loops over these same per
 - `node resize.mjs` against `rbench jpeg`
 - `node blur.mjs` against `rbench blur`
 - `node icc.mjs` against `rbench icc`
+
+Stage timing, profiles, and the ravif experiment (not part of the sweeps above):
+
+```sh
+python3 $D/harness/sync-proto.py                   # copies apps/cache/native's pipeline into rbench
+(cd $D/harness/rbench && cargo build --release)
+$D/harness/rbench/target/release/rbench stages <input.jpg> image/avif 1200 3
+sample <pid> 6 -file <out.txt>                     # macOS; on rbench or node enc.mjs running many runs
+# ravif experiment: apply the patch to a copy of ravif-0.13.0, then build against it
+cargo build --release --config 'patch.crates-io.ravif.path="<patched ravif>"'
+RAVIF_EXP=fixed rbench ravif <ref.png> <quality> 8 8 <out.avif> 3
+```
 
 Those loops were not kept as scripts. Each tool prints `bytes cpu_ms wall_ms` (or
 `cpu_ms wall_ms`).

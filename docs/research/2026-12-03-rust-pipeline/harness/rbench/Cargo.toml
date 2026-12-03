@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 butteraugli = "0.9.3"
 fast_image_resize = "6.2.0"
+gif = "0.14.2"
 image-webp = "0.2.5"
 imgref = "1.12.3"
 jpeg-decoder = { version = "0.3.2", default-features = false }

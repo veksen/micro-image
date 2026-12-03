@@ -1,0 +1,172 @@
+[
+  {
+    "ref": "hero_400",
+    "shipped": {
+      "bytes": 7473,
+      "ssim2": 68.49,
+      "ba": 3.8584,
+      "bp": 1.5739
+    },
+    "s8-fixed": {
+      "q": 67,
+      "bytes": 9189,
+      "ssim2": 68.598,
+      "ba": 3.4311,
+      "bp": 1.5367,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero_1200",
+    "shipped": {
+      "bytes": 52513,
+      "ssim2": 65.999,
+      "ba": 4.0271,
+      "bp": 1.4458
+    },
+    "s8-fixed": {
+      "q": 72,
+      "bytes": 66817,
+      "ssim2": 66.294,
+      "ba": 3.5535,
+      "bp": 1.3717,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_400",
+    "shipped": {
+      "bytes": 7530,
+      "ssim2": 68.007,
+      "ba": 3.7171,
+      "bp": 1.5632
+    },
+    "s8-fixed": {
+      "q": 66,
+      "bytes": 9039,
+      "ssim2": 68.239,
+      "ba": 3.6062,
+      "bp": 1.5621,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_1200",
+    "shipped": {
+      "bytes": 51813,
+      "ssim2": 65.556,
+      "ba": 4.2948,
+      "bp": 1.5243
+    },
+    "s8-fixed": {
+      "q": 71,
+      "bytes": 63935,
+      "ssim2": 65.18,
+      "ba": 3.5029,
+      "bp": 1.4208,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_400",
+    "shipped": {
+      "bytes": 15522,
+      "ssim2": 64.631,
+      "ba": 4.3213,
+      "bp": 1.6308
+    },
+    "s8-fixed": {
+      "q": 66,
+      "bytes": 19896,
+      "ssim2": 65.036,
+      "ba": 3.9731,
+      "bp": 1.5361,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_1200",
+    "shipped": {
+      "bytes": 110212,
+      "ssim2": 66.567,
+      "ba": 4.0467,
+      "bp": 1.3833
+    },
+    "s8-fixed": {
+      "q": 69,
+      "bytes": 125641,
+      "ssim2": 66.686,
+      "ba": 3.2011,
+      "bp": 1.2611,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_400",
+    "shipped": {
+      "bytes": 4147,
+      "ssim2": 78.575,
+      "ba": 2.8708,
+      "bp": 1.2849
+    },
+    "s8-fixed": {
+      "q": 64,
+      "bytes": 6920,
+      "ssim2": 78.763,
+      "ba": 2.9487,
+      "bp": 1.3012,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_1200",
+    "shipped": {
+      "bytes": 27740,
+      "ssim2": 70.115,
+      "ba": 3.4243,
+      "bp": 1.2981
+    },
+    "s8-fixed": {
+      "q": 70,
+      "bytes": 35429,
+      "ssim2": 70.209,
+      "ba": 3.7328,
+      "bp": 1.3535,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_400",
+    "shipped": {
+      "bytes": 7492,
+      "ssim2": 68.825,
+      "ba": 3.9649,
+      "bp": 1.5822
+    },
+    "s8-fixed": {
+      "q": 67,
+      "bytes": 9125,
+      "ssim2": 68.74,
+      "ba": 3.4723,
+      "bp": 1.5296,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_1200",
+    "shipped": {
+      "bytes": 52874,
+      "ssim2": 65.95,
+      "ba": 3.9915,
+      "bp": 1.4489
+    },
+    "s8-fixed": {
+      "q": 72,
+      "bytes": 67414,
+      "ssim2": 65.805,
+      "ba": 3.3005,
+      "bp": 1.3747,
+      "matched": true
+    }
+  }
+]
