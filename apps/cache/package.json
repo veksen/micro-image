@@ -9,6 +9,7 @@
   "scripts": {
     "start": "MALLOC_ARENA_MAX=2 node dist/index.js",
     "build": "tsc",
+    "build:native": "cargo build --release --manifest-path native/Cargo.toml && node native/install.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "tsx watch src/index.ts",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",

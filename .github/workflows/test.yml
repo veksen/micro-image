@@ -40,6 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The Rust compression engine (apps/cache/native), so its tests run rather than skip.
+      # The runner image ships a stable Rust toolchain; rav1e's x86 assembly needs NASM.
+      - name: Build the Rust engine
+        run: |
+          sudo apt-get install -y --no-install-recommends nasm
+          npm run build:native -w micro-image-cache
+
       - name: Lint
         run: npm run lint
 
@@ -48,6 +55,9 @@ jobs:
 
       - name: Test
         run: npm run test:coverage
+        env:
+          # fail, rather than skip, the Rust engine tests if the build above produced nothing
+          REQUIRE_RUST_ENGINE: "1"
 
       - name: Build
         run: npm run build

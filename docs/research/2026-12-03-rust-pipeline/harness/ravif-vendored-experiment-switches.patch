@@ -1,0 +1,113 @@
+--- a/src/av1encoder.rs (vendored ravif at e935e6a)	2026-12-03 14:53:55
++++ b/src/av1encoder.rs	2026-12-03 13:15:20
+@@ -411,10 +411,10 @@
+                     speed: SpeedTweaks::from_my_preset(self.speed, self.quantizer),
+                     threads,
+                     pixel_range: color_pixel_range,
+-                    chroma_sampling: ChromaSampling::Cs444,
++                    chroma_sampling: if knob("RAVIF_420") { ChromaSampling::Cs420 } else { ChromaSampling::Cs444 },
+                     color_description,
+                 },
+-                move |frame| init_frame_3(width, height, planes, frame),
++                move |frame| if knob("RAVIF_420") { init_frame_3_420(width, height, planes, frame) } else { init_frame_3(width, height, planes, frame) },
+             )
+         };
+         let encode_alpha = move || {
+@@ -454,6 +454,9 @@
+                 _ => return Err(Error::Unsupported("matrix coefficients")),
+             })
+             .premultiplied_alpha(self.premultiplied_alpha);
++        if knob("RAVIF_420") {
++            serializer_config.set_chroma_subsampling((true, true));
++        }
+         if let Some(exif) = &self.exif {
+             serializer_config.set_exif(exif.to_vec());
+         }
+@@ -616,7 +619,14 @@
+         if let Some(v) = self.use_satd_subpel { speed_settings.motion.use_satd_subpel = v; }
+         if let Some(v) = self.fine_directional_intra { speed_settings.prediction.fine_directional_intra = v; }
+         if let Some(v) = self.complex_prediction_modes { speed_settings.prediction.prediction_modes = if v { PredictionModesSetting::ComplexAll } else { PredictionModesSetting::Simple} }
+-        if let Some((min, max)) = self.partition_range {
++        // EXPERIMENT: RAVIF_PART="min,max" (block sizes 4..64), RAVIF_FINEDIR, RAVIF_COMPLEX
++        let part_override = std::env::var("RAVIF_PART").ok().and_then(|v| {
++            let (a, b) = v.split_once(',')?;
++            Some((a.parse::<u8>().ok()?, b.parse::<u8>().ok()?))
++        });
++        if knob("RAVIF_FINEDIR") { speed_settings.prediction.fine_directional_intra = true; }
++        if knob("RAVIF_COMPLEX") { speed_settings.prediction.prediction_modes = PredictionModesSetting::ComplexAll; }
++        if let Some((min, max)) = part_override.or(self.partition_range) {
+             debug_assert!(min <= max);
+             fn sz(s: u8) -> BlockSize {
+                 match s {
+@@ -649,6 +659,11 @@
+     pub color_description: Option<ColorDescription>,
+ }
+ 
++/// EXPERIMENT knobs, read from the environment: RAVIF_420, RAVIF_TUNE=psnr, RAVIF_TXRATE, RAVIF_TXDIST.
++fn knob(name: &str) -> bool {
++    std::env::var(name).is_ok_and(|v| !v.is_empty() && v != "0")
++}
++
+ fn rav1e_config(p: &Av1EncodeConfig) -> Config {
+     // AV1 needs all the CPU power you can give it,
+     // except when it'd create inefficiently tiny tiles
+@@ -656,7 +671,9 @@
+         let threads = p.threads.unwrap_or_else(rayon::current_num_threads);
+         threads.min((p.width * p.height) / (p.speed.min_tile_size as usize).pow(2))
+     };
+-    let speed_settings = p.speed.speed_settings();
++    let mut speed_settings = p.speed.speed_settings();
++    if knob("RAVIF_TXRATE") { speed_settings.transform.tx_domain_rate = true; }
++    if knob("RAVIF_TXDIST") { speed_settings.transform.tx_domain_distortion = true; }
+     let cfg = Config::new()
+         .with_encoder_config(EncoderConfig {
+         width: p.width,
+@@ -681,7 +698,7 @@
+         quantizer: p.quantizer,
+         min_quantizer: p.quantizer as _,
+         bitrate: 0,
+-        tune: Tune::Psychovisual,
++        tune: if std::env::var("RAVIF_TUNE").as_deref() == Ok("psnr") { Tune::Psnr } else { Tune::Psychovisual },
+         tile_cols: 0,
+         tile_rows: 0,
+         tiles,
+@@ -717,8 +734,39 @@
+             *y = px[0];
+             *u = px[1];
+             *v = px[2];
++        }
++    }
++    Ok(())
++}
++
++/// 4:2:0: luma at full size, each chroma sample the mean of a 2x2 block (edges replicate).
++fn init_frame_3_420<P: rav1e::Pixel + Default>(
++    width: usize, height: usize, planes: impl IntoIterator<Item = [P; 3]> + Send, frame: &mut Frame<P>,
++) -> Result<(), Error> {
++    let px: Vec<[P; 3]> = planes.into_iter().take(width * height).collect();
++    if px.len() < width * height {
++        return Err(Error::TooFewPixels);
++    }
++    let mut f = frame.planes.iter_mut();
++    let mut y = f.next().unwrap().mut_slice(Default::default());
++    for (row, out) in y.rows_iter_mut().take(height).enumerate() {
++        for (x, o) in out[..width].iter_mut().enumerate() {
++            *o = px[row * width + x][0];
+         }
+     }
++    let (cw, ch) = (width.div_ceil(2), height.div_ceil(2));
++    for c in 1..=2 {
++        let mut plane = f.next().unwrap().mut_slice(Default::default());
++        for (cy, out) in plane.rows_iter_mut().take(ch).enumerate() {
++            for (cx, o) in out[..cw].iter_mut().enumerate() {
++                let (x0, y0) = (cx * 2, cy * 2);
++                let (x1, y1) = ((x0 + 1).min(width - 1), (y0 + 1).min(height - 1));
++                let at = |x: usize, y: usize| -> u32 { px[y * width + x][c].into() };
++                let sum = at(x0, y0) + at(x1, y0) + at(x0, y1) + at(x1, y1);
++                *o = P::cast_from((sum + 2) / 4);
++            }
++        }
++    }
+     Ok(())
+ }
+ 

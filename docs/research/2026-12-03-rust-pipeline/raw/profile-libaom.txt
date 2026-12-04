@@ -1,0 +1,11 @@
+== libaom via sharp, hero 1200w, q50 effort 3 4:2:0 (2533 busy samples in libvips/libaom + memory)
+   37.0%  quantize + coefficient RD optimisation (optimize_txb)
+   14.5%  unresolved libaom/libvips symbols (???)
+   11.4%  entropy coding / rate estimation
+   11.3%  intra prediction + mode/partition decision
+    8.8%  transforms (fwd/inv, hadamard/satd)
+    5.0%  ML search pruning (CNN/NN models)
+    4.4%  memory
+    2.8%  CDEF / deblock
+    2.4%  other libaom/libvips
+    2.4%  residual / variance

@@ -1,0 +1,48 @@
+name: Rust pipeline research
+
+# Reruns the host-dependent measurements of docs/research/2026-12-03-rust-pipeline on a
+# linux-x64 runner, the proxy's deploy architecture. The results are uploaded as an artifact
+# and copied into the research folder by hand. Shared runners are noisy, so only the
+# Rust/sharp ratios measured within one run are meaningful.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/rust-compress-prototype]
+    paths:
+      - docs/research/2026-12-03-rust-pipeline/harness/**
+      - .github/workflows/rust-research.yml
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: Measure on linux-x64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # rav1e's x86 assembly needs NASM
+      - name: Build the Rust engine
+        run: |
+          sudo apt-get install -y --no-install-recommends nasm
+          npm run build:native -w micro-image-cache
+
+      - name: Measure
+        run: docs/research/2026-12-03-rust-pipeline/harness/run-host.sh linux-x64-gha
+
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-pipeline-linux-x64
+          path: docs/research/2026-12-03-rust-pipeline/raw/linux-x64-gha/

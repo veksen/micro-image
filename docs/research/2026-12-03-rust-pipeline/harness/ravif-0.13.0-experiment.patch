@@ -1,0 +1,33 @@
+--- a/src/av1encoder.rs	2006-07-23 22:21:28
++++ b/src/av1encoder.rs	2026-12-03 10:15:49
+@@ -540,8 +540,17 @@
+ 
+ impl SpeedTweaks {
+     pub fn from_my_preset(speed: u8, quantizer: u8) -> Self {
+-        let low_quality = quantizer < quality_to_quantizer(55.);
+-        let high_quality = quantizer > quality_to_quantizer(80.);
++        // EXPERIMENT (env RAVIF_EXP): "lr-off" forces loop restoration off; "lr-cdef-off"
++        // also turns CDEF off; "fixed" flips both quality tests so they match their names
++        // (the quantizer falls as quality rises).
++        let exp = std::env::var("RAVIF_EXP").unwrap_or_default();
++        let (low_quality, high_quality) = if exp == "fixed" {
++            (quantizer > quality_to_quantizer(55.), quantizer < quality_to_quantizer(80.))
++        } else {
++            (quantizer < quality_to_quantizer(55.), quantizer > quality_to_quantizer(80.))
++        };
++        let lr_off = exp == "lr-off" || exp == "lr-cdef-off";
++        let cdef_off = exp == "lr-cdef-off";
+         let max_block_size = if high_quality { 16 } else { 64 };
+ 
+         Self {
+@@ -573,8 +582,8 @@
+             fast_deblock: Some(speed >= 7 && !high_quality), // mixed bag?
+ 
+             // 8px blocks disabled at 8
+-            lrf: Some(low_quality && speed <= 8), // hardly any help for hi-q images. recovers some q at low quality
+-            cdef: Some(low_quality && speed <= 9), // hardly any help for hi-q images. recovers some q at low quality
++            lrf: Some(!lr_off && low_quality && speed <= 8), // hardly any help for hi-q images. recovers some q at low quality
++            cdef: Some(!cdef_off && low_quality && speed <= 9), // hardly any help for hi-q images. recovers some q at low quality
+ 
+             inter_tx_split: Some(speed >= 9), // mixed bag even when it works, and it backfires if not used together with reduced_tx_set
+             tx_domain_rate: Some(speed >= 10), // 20% faster, but also 10% larger files!

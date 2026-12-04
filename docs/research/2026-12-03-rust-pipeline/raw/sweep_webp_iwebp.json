@@ -1,0 +1,53 @@
+[
+  {
+    "ref": "hero_400",
+    "shipped": {
+      "bytes": 11586,
+      "ssim2": 71.628,
+      "ba": 2.9138,
+      "bp": 1.3331
+    },
+    "iwebp": {
+      "q": 100,
+      "bytes": 81158,
+      "ssim2": -8.384,
+      "ba": 32.8837,
+      "bp": 8.8344,
+      "matched": false
+    }
+  },
+  {
+    "ref": "neom_1200",
+    "shipped": {
+      "bytes": 76760,
+      "ssim2": 64.93,
+      "ba": 3.1334,
+      "bp": 1.358
+    },
+    "iwebp": {
+      "q": 100,
+      "bytes": 571364,
+      "ssim2": -2.42,
+      "ba": 34.867,
+      "bp": 8.0746,
+      "matched": false
+    }
+  },
+  {
+    "ref": "portrait_400",
+    "shipped": {
+      "bytes": 25600,
+      "ssim2": 68.952,
+      "ba": 2.7395,
+      "bp": 1.2847
+    },
+    "iwebp": {
+      "q": 100,
+      "bytes": 166158,
+      "ssim2": -8.889,
+      "ba": 31.7779,
+      "bp": 8.1601,
+      "matched": false
+    }
+  }
+]

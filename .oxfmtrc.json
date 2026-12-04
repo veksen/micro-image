@@ -17,6 +17,7 @@
     "apps/cache/benchmark/baseline.json",
     "apps/cache/benchmark/history.jsonl",
     ".claude/skills/design/better-colors/**",
-    ".claude/skills/design/better-typography/**"
+    ".claude/skills/design/better-typography/**",
+    "apps/cache/native/vendor/**"
   ]
 }

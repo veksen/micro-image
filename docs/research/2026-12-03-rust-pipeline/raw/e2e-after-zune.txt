@@ -1,0 +1,20 @@
+compress(), best of 3 CPU; SSIMULACRA2 against a neutral reference (full decode + Lanczos3 on raw pixels), PNG = the pre-encode pixels
+source | width | format | sharp: bytes, CPU, SSIMULACRA2 | rust: bytes, CPU, SSIMULACRA2 | rust/sharp: bytes, CPU
+neom | 400 | avif | 7530 B, 174 ms, 65.7 | 9957 B, 267 ms, 69.4 | 1.32x, 1.53x
+neom | 400 | jpeg | 14394 B, 144 ms, 70.8 | 14298 B, 210 ms, 73.2 | 0.99x, 1.46x
+neom | 400 | png | 176225 B, 145 ms, 83.5 | 177225 B, 209 ms, 94.9 | 1.01x, 1.45x
+neom | 1200 | avif | 51813 B, 429 ms, 65.3 | 63839 B, 596 ms, 64.9 | 1.23x, 1.39x
+neom | 1200 | jpeg | 92711 B, 204 ms, 69.2 | 93908 B, 252 ms, 69.6 | 1.01x, 1.24x
+neom | 1200 | png | 1492989 B, 246 ms, 90.3 | 1484255 B, 302 ms, 92.9 | 0.99x, 1.23x
+hero | 400 | avif | 7473 B, 66 ms, 67.0 | 9896 B, 92 ms, 69.3 | 1.32x, 1.40x
+hero | 400 | jpeg | 14370 B, 27 ms, 72.1 | 14256 B, 33 ms, 73.1 | 0.99x, 1.22x
+hero | 400 | png | 170945 B, 34 ms, 87.1 | 171264 B, 37 ms, 94.8 | 1.00x, 1.10x
+hero | 1200 | avif | 52513 B, 303 ms, 65.3 | 62932 B, 396 ms, 64.9 | 1.20x, 1.30x
+hero | 1200 | jpeg | 92390 B, 74 ms, 69.8 | 93092 B, 62 ms, 70.4 | 1.01x, 0.84x
+hero | 1200 | png | 1237196 B, 108 ms, 88.9 | 1230428 B, 95 ms, 93.7 | 0.99x, 0.88x
+portrait | 400 | avif | 15522 B, 88 ms, 63.3 | 21962 B, 113 ms, 66.5 | 1.41x, 1.28x
+portrait | 400 | jpeg | 28801 B, 23 ms, 69.1 | 29404 B, 25 ms, 70.1 | 1.02x, 1.09x
+portrait | 400 | png | 310379 B, 27 ms, 88.2 | 310150 B, 27 ms, 95.0 | 1.00x, 1.01x
+portrait | 1200 | avif | 110212 B, 485 ms, 66.6 | 126582 B, 648 ms, 66.7 | 1.15x, 1.34x
+portrait | 1200 | jpeg | 206794 B, 85 ms, 82.0 | 211557 B, 67 ms, 81.7 | 1.02x, 0.79x
+portrait | 1200 | png | 1998242 B, 122 ms, 100.0 | 1955472 B, 98 ms, 93.0 | 0.98x, 0.81x

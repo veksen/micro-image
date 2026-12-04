@@ -5,6 +5,13 @@ import { probe } from "./is-animated";
 import { coalesce } from "./coalesce";
 import { createLimit, transformConcurrency } from "./limit";
 import {
+  CompressEngine,
+  compressWithRust,
+  loadRustAddon,
+  nativeAddonPath,
+  parseCompressEngine,
+} from "./rust-compress";
+import {
   createUpstream,
   parseTrustedOrigins,
   toUpstreamError,
@@ -359,7 +366,34 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
   }
 }
 
-export function compress(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
+/**
+ * Encodes one variant. The Rust engine is a prototype (`rust-compress.ts`). WebP and GIF
+ * output go straight to sharp, since the Rust engine has no encoder for them. Whatever else
+ * it refuses or fails on also goes to sharp: inputs it does not decode (CMYK or greyscale
+ * JPEG, 16-bit PNG, say), and inputs over its pixel limit. sharp then encodes them, or
+ * rejects them as it always has. `onFallback` hears why.
+ */
+export async function compress(
+  buffer: Buffer,
+  options: CompressOptions,
+  engine: CompressEngine = "sharp",
+  onFallback?: (error: unknown) => void
+): Promise<Buffer> {
+  if (engine === "rust" && rustOutputs.has(options.contentType ?? "image/jpeg")) {
+    try {
+      return await compressWithRust(buffer, options);
+    } catch (error) {
+      onFallback?.(error);
+    }
+  }
+
+  return compressWithSharp(buffer, options);
+}
+
+/** Output formats the Rust engine encodes. */
+const rustOutputs = new Set(["image/avif", "image/png", "image/jpeg", "image/jpg"]);
+
+function compressWithSharp(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
   let sharpImage = sharp(buffer, options.noOpProfile ? { ignoreIcc: true } : {});
 
   // Always bounded, even with no width. See `maxHeight`.
@@ -412,6 +446,8 @@ export interface BuildServerOptions {
   trustedOrigins?: readonly string[];
   /** Image transforms allowed at once. Overrides `TRANSFORM_CONCURRENCY`. */
   transformConcurrency?: number;
+  /** Which library encodes. Overrides `COMPRESS_ENGINE`. */
+  compressEngine?: CompressEngine;
 }
 
 /**
@@ -442,6 +478,11 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
+
+  const engine = options.compressEngine ?? parseCompressEngine(process.env.COMPRESS_ENGINE);
+  if (engine === "rust" && !loadRustAddon()) {
+    throw new Error(`the rust compress engine needs ${nativeAddonPath}: run npm run build:native`);
+  }
 
   /**
    * The upstream original for a source url, downloaded at most once while it is
@@ -588,13 +629,22 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
         try {
           compressedBuffer = await transform(() =>
-            compress(imageBuffer, {
-              contentType: outputMime,
-              width: resolved.width,
-              blur: resolved.blur,
-              quality: resolved.quality,
-              noOpProfile: probed.noOpProfile,
-            })
+            compress(
+              imageBuffer,
+              {
+                contentType: outputMime,
+                width: resolved.width,
+                blur: resolved.blur,
+                quality: resolved.quality,
+                noOpProfile: probed.noOpProfile,
+              },
+              engine,
+              (err) =>
+                request.log.warn(
+                  { err, image: request.query.image },
+                  "rust engine fell back to sharp"
+                )
+            )
           );
         } catch (error) {
           // The bytes are already here and the client wants an image, so serve

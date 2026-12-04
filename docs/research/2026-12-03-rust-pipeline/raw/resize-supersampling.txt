@@ -1,0 +1,4 @@
+neom 400w: | lanczos3 248.0 ms 94.851 | ss2 204.4 ms 77.156 | ss4 208.3 ms 90.021 | ss8 228.3 ms 93.751
+neom 1200w: | lanczos3 265.0 ms 92.945 | ss2 226.5 ms 83.358 | ss4 261.7 ms 92.945 | ss8 261.8 ms 92.945
+hero 400w: | lanczos3 34.5 ms 94.838 | ss2 28.0 ms 83.200 | ss4 32.4 ms 90.606 | ss8 35.1 ms 94.838
+hero 1200w: | lanczos3 39.6 ms 93.698 | ss2 39.8 ms 93.698 | ss4 39.6 ms 93.698 | ss8 39.8 ms 93.698

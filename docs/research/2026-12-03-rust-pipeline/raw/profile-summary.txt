@@ -1,0 +1,21 @@
+== avif_rav1e (4860 busy samples, waits excluded)
+   22.6%  loop restoration filter (lrf, plain-Rust fallback)
+   16.4%  entropy coding (writer, tx block, contexts)
+   13.7%  loop-filter queue / deblock
+   12.3%  quantize (plain Rust)
+   10.0%  rav1e other
+    8.3%  intra prediction (plain-Rust fallback)
+    8.0%  forward transform (aarch64 asm)
+    6.2%  other
+    2.4%  memset/memmove
+== jpeg_decode (4954 busy samples, waits excluded)
+   60.5%  progressive AC refinement (refine_non_zeroes)
+   25.0%  decode loop / DC+AC first pass (decode_internal)
+   10.8%  Huffman
+    1.6%  IDCT + colour convert + upsample
+    1.5%  other
+    0.7%  resize (fast_image_resize)
+== png_encode (4646 busy samples, waits excluded)
+   97.8%  DEFLATE (miniz_oxide)
+    1.5%  PNG filtering
+    0.8%  memory

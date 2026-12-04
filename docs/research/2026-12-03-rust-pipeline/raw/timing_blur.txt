@@ -1,0 +1,36 @@
+neom_1200 sigma 5 sharp: 8.4 8.2 ms
+   gauss x0: cpu/wall 3.4 3.4 ms, ssim2 vs sharp 79.226
+   gaussexact x0: cpu/wall 7.9 8.0 ms, ssim2 vs sharp 79.289
+   fast x1.0: cpu/wall 3.2 3.2 ms, ssim2 vs sharp 12.850
+   fast x1.5: cpu/wall 3.3 3.3 ms, ssim2 vs sharp 63.895
+   fast x2.0: cpu/wall 3.3 3.3 ms, ssim2 vs sharp 91.560
+   stack x1.5: cpu/wall 2.4 2.4 ms, ssim2 vs sharp 80.672
+   stack x2.0: cpu/wall 3.0 3.5 ms, ssim2 vs sharp 88.216
+   stack x2.5: cpu/wall 2.7 2.7 ms, ssim2 vs sharp 48.097
+neom_1200 sigma 50 sharp: 89.8 89.2 ms
+   gauss x0: cpu/wall 35.4 35.4 ms, ssim2 vs sharp 70.285
+   gaussexact x0: cpu/wall 72.9 72.9 ms, ssim2 vs sharp 69.926
+   fast x1.0: cpu/wall 3.4 3.4 ms, ssim2 vs sharp -42.198
+   fast x1.5: cpu/wall 3.6 3.6 ms, ssim2 vs sharp 17.473
+   fast x2.0: cpu/wall 3.6 3.6 ms, ssim2 vs sharp 85.139
+   stack x1.5: cpu/wall 2.4 2.4 ms, ssim2 vs sharp 20.222
+   stack x2.0: cpu/wall 2.7 2.7 ms, ssim2 vs sharp 86.584
+   stack x2.5: cpu/wall 2.6 2.6 ms, ssim2 vs sharp 46.386
+neom_4096 sigma 5 sharp: 89.1 86.9 ms
+   gauss x0: cpu/wall 42.6 42.6 ms, ssim2 vs sharp 80.469
+   gaussexact x0: cpu/wall 88.7 88.7 ms, ssim2 vs sharp 80.620
+   fast x1.0: cpu/wall 53.0 53.0 ms, ssim2 vs sharp 19.660
+   fast x1.5: cpu/wall 53.9 53.9 ms, ssim2 vs sharp 67.408
+   fast x2.0: cpu/wall 55.3 55.3 ms, ssim2 vs sharp 88.665
+   stack x1.5: cpu/wall 37.2 37.2 ms, ssim2 vs sharp 81.566
+   stack x2.0: cpu/wall 37.7 37.7 ms, ssim2 vs sharp 87.089
+   stack x2.5: cpu/wall 38.5 38.5 ms, ssim2 vs sharp 54.769
+neom_4096 sigma 50 sharp: 1045.0 1043.1 ms
+   gauss x0: cpu/wall 437.6 437.7 ms, ssim2 vs sharp 77.654
+   gaussexact x0: cpu/wall 903.5 907.8 ms, ssim2 vs sharp 77.745
+   fast x1.0: cpu/wall 58.9 59.0 ms, ssim2 vs sharp -29.438
+   fast x1.5: cpu/wall 58.1 58.2 ms, ssim2 vs sharp 28.357
+   fast x2.0: cpu/wall 61.7 61.7 ms, ssim2 vs sharp 84.269
+   stack x1.5: cpu/wall 41.7 41.8 ms, ssim2 vs sharp 30.866
+   stack x2.0: cpu/wall 41.5 41.6 ms, ssim2 vs sharp 85.267
+   stack x2.5: cpu/wall 42.0 42.0 ms, ssim2 vs sharp 59.461

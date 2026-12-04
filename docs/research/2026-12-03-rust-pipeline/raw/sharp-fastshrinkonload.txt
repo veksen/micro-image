@@ -1,0 +1,7 @@
+sharp decode+resize: fastShrinkOnLoad on (shipped) vs off; fidelity = SSIMULACRA2 vs the neutral full-decode Lanczos3 reference at the output's own size; arm64, best of 3
+neom 400w: | fast 400x299 132.8 ms 83.546 | slow 400x300 130.7 ms 90.545
+neom 1200w: | fast 1200x899 147.5 ms 90.309 | slow 1200x899 148.3 ms 90.309
+hero 400w: | fast 400x299 20.2 ms 87.061 | slow 400x299 21.9 ms 87.417
+hero 1200w: | fast 1200x899 33.3 ms 88.924 | slow 1200x899 32.5 ms 88.924
+portrait 400w: | fast 400x533 12.3 ms 88.152 | slow 400x533 14.7 ms 89.079
+portrait 1200w: | fast 1200x1600 11.7 ms 100.000 | slow 1200x1600 11.8 ms 100.000

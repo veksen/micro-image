@@ -1,0 +1,7 @@
+decode+resize to the target, CPU best of 3, SSIMULACRA2 of the pixels against the neutral reference
+neom 400w (400x300): | jdscaled 181.9 ms 84.876 | jdscaled2x 189.7 ms 94.326 | jdfull 316.1 ms 94.995 | zune 209.8 ms 94.851
+neom 1200w (1200x899): | jdscaled 204.1 ms 85.915 | jdscaled2x 232.8 ms 92.736 | jdfull 350.6 ms 93.163 | zune 230.3 ms 92.945
+hero 400w (400x300): | jdscaled 32.7 ms 77.864 | jdscaled2x 35.2 ms 91.266 | jdfull 56.1 ms 95.093 | zune 28.4 ms 94.838
+hero 1200w (1200x899): | jdscaled 40.3 ms 74.509 | jdscaled2x 75.9 ms 94.093 | jdfull 60.2 ms 94.093 | zune 32.1 ms 93.698
+portrait 400w (400x533): | jdscaled 21.7 ms 92.439 | jdscaled2x 27.2 ms 95.640 | jdfull 28.3 ms 95.640 | zune 15.4 ms 95.019
+portrait 1200w (1200x1600): | jdscaled 22.2 ms 93.532 | jdscaled2x 23.8 ms 93.532 | jdfull 25.2 ms 93.532 | zune 11.2 ms 92.980
