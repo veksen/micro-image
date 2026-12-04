@@ -1,0 +1,67 @@
+name: Flutter
+
+# The Flutter package is not an npm workspace, so test.yml never sees it.
+# vectors.json is listed because the Dart tests assert against it too.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - packages/micro-image-flutter/**
+      - packages/micro-image-image/src/vectors.json
+      - .github/workflows/flutter.yml
+  pull_request:
+    paths:
+      - packages/micro-image-flutter/**
+      - packages/micro-image-image/src/vectors.json
+      - .github/workflows/flutter.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # Pinned with its checksum from releases_linux.json, rather than a third-party
+  # setup action. Bump both together.
+  FLUTTER_VERSION: 3.50.1
+  FLUTTER_SHA256: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/micro-image-flutter
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Install Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl -sSfLo "$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive"
+          echo "$FLUTTER_SHA256  $archive" | sha256sum -c
+          tar -xf "$archive"
+          # the archive's git checkout belongs to another user, and the tool runs git
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: |
+          flutter --disable-analytics
+          flutter pub get
+
+      - name: Check formatting
+        run: dart format --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
