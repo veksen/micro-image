@@ -91,9 +91,23 @@ for (const [key, points] of cases) {
 
 const ratio = (a, b, field) => (a && b ? a[field] / b[field] : NaN);
 
+// Text, UI and flat graphics behave unlike photos, so the medians are also split by content.
+const graphics = new Set([
+  "flat-graphic-text",
+  "saturated-gradient-graphic",
+  "ui-dark",
+  "ui-text-light",
+]);
+const groups = [
+  ["all", () => true],
+  ["photos", (c) => !graphics.has(c.image)],
+  ["graphics", (c) => graphics.has(c.image)],
+];
+
 console.log("## Medians across image x width (below 1 favours the left codec)\n");
 console.log("| target | codec | vs | cases | bytes, median | bytes, p10-p90 | CPU, median |");
 console.log("| --- | --- | --- | --- | --- | --- | --- |");
+const split = [];
 const pairs = [
   ["webp", "avif"],
   ["jxl-e3", "avif"],
@@ -105,6 +119,14 @@ const pairs = [
 for (const t of targets) {
   const sel = perCase.filter((c) => c.target === t.name);
   for (const [left, right] of pairs) {
+    for (const [group, keep] of groups.slice(1)) {
+      const g = sel.filter(keep);
+      const br = g.map((c) => ratio(c[left], c[right], "bytes")).filter(Number.isFinite);
+      const cr = g.map((c) => ratio(c[left], c[right], "cpu")).filter(Number.isFinite);
+      split.push(
+        `| ${t.name} | ${group} | ${left} | ${right} | ${br.length}/${g.length} | ${fmt(quantile(br, 0.5))} | ${fmt(quantile(cr, 0.5))} |`
+      );
+    }
     const br = sel.map((c) => ratio(c[left], c[right], "bytes")).filter(Number.isFinite);
     const cr = sel.map((c) => ratio(c[left], c[right], "cpu")).filter(Number.isFinite);
     const spread = `${fmt(quantile(br, 0.1))}-${fmt(quantile(br, 0.9))}`;
@@ -113,6 +135,11 @@ for (const t of targets) {
     );
   }
 }
+
+console.log("\n## Medians by content (photos: 15 cases; text, UI and graphics: 12)\n");
+console.log("| target | content | codec | vs | cases | bytes, median | CPU, median |");
+console.log("| --- | --- | --- | --- | --- | --- | --- |");
+for (const line of split) console.log(line);
 
 for (const t of [targets[0], targets[3]]) {
   console.log(`\n## Per image, at ${t.name} (bytes / AVIF's; KB = 1,024 B)\n`);
