@@ -113,6 +113,6 @@ The full run takes about 70 minutes on the machine above. Leave the machine othe
 
 ## Feeds
 
-- ADR `0009-format-matrix`, lines 25–26 ("JXL is additionally at 0% browser support") and 94–95 ("0% browser support … makes this unjustifiable"). The premise is stale. The conclusion holds for the default format on bytes and build cost. Effort 3 as a fast path is unsettled. Updating the ADR is a separate decision.
+- ADR `0009-format-matrix`. Its "0% browser support" premise is stale. The same PR updates its context and its rejected alternatives to cite this folder, and records effort 3 as rejected.
 - `docs/research/image-format-coverage.md` §8. Its browser line is the stale one. That file is a snapshot, so it is not edited.
 - ADR `0010-unimprovable-formats` keeps refusing JXL input. A JXL upstream is now plausible. `image/jxl` is not in `supportedMimes`, so `server.ts:557-561` relays it unchanged, including to Edge, which cannot decode it.
