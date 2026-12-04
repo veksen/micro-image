@@ -1,0 +1,20 @@
+name: micro_image
+description: "Responsive images for Flutter, served at the width their box needs by a self-hosted micro-image proxy."
+version: 0.0.1
+repository: https://github.com/veksen/micro-image/tree/main/packages/micro-image-flutter
+# Not on pub.dev yet. Publishing is a separate decision; see docs/adr/0012.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  # Only tested on 3.50.1. Loosen this once an older version is tested.
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

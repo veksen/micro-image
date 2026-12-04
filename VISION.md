@@ -27,7 +27,8 @@ the core feature and must stay.**
 When two of these conflict, the higher one wins. Say which one lost in the PR.
 
 1. **Trust.** The code does what the docs say. URLs and props do not change without a
-   changeset. No framework adapter or launch ships before the core is stable.
+   changeset. No framework adapter or launch ships before the core is stable. The Flutter
+   package is the one exception, admitted on a benchmark (ADR `0012`).
 2. **Speed.** How fast an image loads end to end: the component's markup, the browser's
    variant choice, and the proxy's response. This is the top workstream. Any part of the
    stack can be replaced, the proxy's language included, but only when a benchmark shows the
@@ -172,7 +173,9 @@ transform is a pure optimization.
   duplicating resize logic and lets one deployment serve static and dynamic uniformly.
 - **Not importing non-local URLs at build.** That would make CI depend on the external network.
 - **Not shipping framework packages until the shared core stabilizes.** React first, then
-  Vue/Svelte/Astro, then Solid/Preact.
+  Vue/Svelte/Astro, then Solid/Preact. Flutter ships early as a separate client, not an adapter:
+  Dart cannot share the core, so shared test vectors keep its URLs and widths identical
+  (ADR `0012`).
 
 ## Success criteria
 
@@ -202,6 +205,8 @@ transform is a pure optimization.
 - The proxy negotiates AVIF/WebP on `Accept`, coalesces concurrent requests, and stays
   memory-bounded under load.
 - All framework packages share one core; adding a framework is hundreds of lines, not thousands.
+  Flutter is the exception: it reimplements the URL grammar and width ladder, pinned to the core
+  by shared test vectors.
 
 ## Open decisions
 
