@@ -23,7 +23,10 @@ Measured against the benchmark fixtures on sharp 0.35.3 / libvips 8.18.3:
 - AVIF **output** costs nothing to add: aom 3.14.1 is already in the installed binary under
   BSD-2 + AOM Patent License 1.0. `formatMimes` simply does not list it.
 - JXL and HEIC are unavailable on the prebuilt binary and cannot be added without self-compiling
-  libvips for every target platform. JXL is additionally at 0% browser support.
+  libvips for every target platform. JXL was at 0% browser support when this ADR was written.
+  Chrome 155 and Firefox 158 have since turned it on, but at the proxy's shipped quality JXL
+  needs 1.06x AVIF's bytes on photos and 1.44-1.48x on text and UI, and every browser that
+  decodes JXL also decodes AVIF (`docs/research/2026-12-04-jpegxl/`).
 
 A separate constraint shapes the input side: **mime alone cannot distinguish a still PNG from an
 APNG, or a still WebP from an animated one.** Only the container can. So an input matrix keyed on
@@ -91,5 +94,10 @@ Rationale for the settings that look arbitrary:
 - **Emit palette PNG as the primary small-image format.** WebP beats it on all three axes — 4–10x
   fewer bytes, better fidelity, bit-exact alpha, comparable CPU. Palette PNG only earns its place
   as the fallback for clients that do not accept WebP.
-- **Add JXL behind a custom libvips.** 0% browser support (`usage_perc_y`) makes this
-  unjustifiable regardless of build cost.
+- **Add JXL behind a custom libvips.** Originally rejected on 0% browser support. Re-measured on
+  2026-12-04 with browser support at 62.5% (`docs/research/2026-12-04-jpegxl/`): reference
+  `cjxl` loses to the proxy's AVIF on bytes at the shipped quality, on photos and more so on
+  text and UI, and reaches no client AVIF does not. Still rejected, now on bytes and build cost.
+- **JXL at effort 3 as a cheap cold-path format.** It encodes photos at 0.13x AVIF's CPU for
+  1.15x the bytes. Rejected: every output is cached as `immutable` for 30 days, so the CPU is
+  paid once per variant and the extra bytes on every view.
