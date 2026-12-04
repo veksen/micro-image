@@ -27,6 +27,59 @@
 | SSIMULACRA2 85         | jxl-e3 | webp | 21/27 | 0.75x         | 0.54x-1.21x    | 0.48x       |
 | SSIMULACRA2 85         | jxl-e7 | webp | 21/27 | 0.71x         | 0.53x-1.04x    | 5.66x       |
 
+## Medians by content (photos: 15 cases; text, UI and graphics: 12)
+
+| target                 | content  | codec  | vs   | cases | bytes, median | CPU, median |
+| ---------------------- | -------- | ------ | ---- | ----- | ------------- | ----------- |
+| AVIF q50's SSIMULACRA2 | photos   | webp   | avif | 14/15 | 1.41x         | 0.28x       |
+| AVIF q50's SSIMULACRA2 | graphics | webp   | avif | 12/12 | 1.46x         | 0.26x       |
+| AVIF q50's SSIMULACRA2 | photos   | jxl-e3 | avif | 15/15 | 1.15x         | 0.13x       |
+| AVIF q50's SSIMULACRA2 | graphics | jxl-e3 | avif | 12/12 | 1.82x         | 0.15x       |
+| AVIF q50's SSIMULACRA2 | photos   | jxl-e5 | avif | 15/15 | 1.06x         | 1.02x       |
+| AVIF q50's SSIMULACRA2 | graphics | jxl-e5 | avif | 12/12 | 1.48x         | 1.25x       |
+| AVIF q50's SSIMULACRA2 | photos   | jxl-e7 | avif | 15/15 | 1.06x         | 2.16x       |
+| AVIF q50's SSIMULACRA2 | graphics | jxl-e7 | avif | 12/12 | 1.44x         | 2.46x       |
+| AVIF q50's SSIMULACRA2 | photos   | jxl-e3 | webp | 14/15 | 0.81x         | 0.48x       |
+| AVIF q50's SSIMULACRA2 | graphics | jxl-e3 | webp | 12/12 | 1.31x         | 0.61x       |
+| AVIF q50's SSIMULACRA2 | photos   | jxl-e7 | webp | 14/15 | 0.75x         | 7.88x       |
+| AVIF q50's SSIMULACRA2 | graphics | jxl-e7 | webp | 12/12 | 1.00x         | 10.27x      |
+| AVIF q50's DSSIM       | photos   | webp   | avif | 14/15 | 1.39x         | 0.28x       |
+| AVIF q50's DSSIM       | graphics | webp   | avif | 12/12 | 1.60x         | 0.25x       |
+| AVIF q50's DSSIM       | photos   | jxl-e3 | avif | 15/15 | 1.19x         | 0.13x       |
+| AVIF q50's DSSIM       | graphics | jxl-e3 | avif | 12/12 | 1.95x         | 0.16x       |
+| AVIF q50's DSSIM       | photos   | jxl-e5 | avif | 15/15 | 1.08x         | 1.02x       |
+| AVIF q50's DSSIM       | graphics | jxl-e5 | avif | 12/12 | 1.52x         | 1.25x       |
+| AVIF q50's DSSIM       | photos   | jxl-e7 | avif | 15/15 | 1.07x         | 2.10x       |
+| AVIF q50's DSSIM       | graphics | jxl-e7 | avif | 12/12 | 1.49x         | 2.46x       |
+| AVIF q50's DSSIM       | photos   | jxl-e3 | webp | 14/15 | 0.83x         | 0.48x       |
+| AVIF q50's DSSIM       | graphics | jxl-e3 | webp | 12/12 | 1.29x         | 0.63x       |
+| AVIF q50's DSSIM       | photos   | jxl-e7 | webp | 14/15 | 0.77x         | 7.72x       |
+| AVIF q50's DSSIM       | graphics | jxl-e7 | webp | 12/12 | 0.98x         | 10.25x      |
+| SSIMULACRA2 70         | photos   | webp   | avif | 15/15 | 1.40x         | 0.27x       |
+| SSIMULACRA2 70         | graphics | webp   | avif | 6/12  | 1.38x         | 0.20x       |
+| SSIMULACRA2 70         | photos   | jxl-e3 | avif | 15/15 | 1.13x         | 0.14x       |
+| SSIMULACRA2 70         | graphics | jxl-e3 | avif | 10/12 | 1.72x         | 0.14x       |
+| SSIMULACRA2 70         | photos   | jxl-e5 | avif | 15/15 | 1.06x         | 1.02x       |
+| SSIMULACRA2 70         | graphics | jxl-e5 | avif | 10/12 | 1.57x         | 1.21x       |
+| SSIMULACRA2 70         | photos   | jxl-e7 | avif | 15/15 | 1.06x         | 1.94x       |
+| SSIMULACRA2 70         | graphics | jxl-e7 | avif | 9/12  | 1.54x         | 2.49x       |
+| SSIMULACRA2 70         | photos   | jxl-e3 | webp | 15/15 | 0.80x         | 0.45x       |
+| SSIMULACRA2 70         | graphics | jxl-e3 | webp | 8/12  | 1.26x         | 0.67x       |
+| SSIMULACRA2 70         | photos   | jxl-e7 | webp | 15/15 | 0.76x         | 7.36x       |
+| SSIMULACRA2 70         | graphics | jxl-e7 | webp | 6/12  | 1.12x         | 10.89x      |
+| SSIMULACRA2 85         | photos   | webp   | avif | 13/15 | 1.35x         | 0.26x       |
+| SSIMULACRA2 85         | graphics | webp   | avif | 8/12  | 1.77x         | 0.28x       |
+| SSIMULACRA2 85         | photos   | jxl-e3 | avif | 15/15 | 0.96x         | 0.11x       |
+| SSIMULACRA2 85         | graphics | jxl-e3 | avif | 12/12 | 1.60x         | 0.16x       |
+| SSIMULACRA2 85         | photos   | jxl-e5 | avif | 15/15 | 0.93x         | 0.76x       |
+| SSIMULACRA2 85         | graphics | jxl-e5 | avif | 12/12 | 1.40x         | 1.30x       |
+| SSIMULACRA2 85         | photos   | jxl-e7 | avif | 15/15 | 0.94x         | 1.40x       |
+| SSIMULACRA2 85         | graphics | jxl-e7 | avif | 12/12 | 1.23x         | 2.35x       |
+| SSIMULACRA2 85         | photos   | jxl-e3 | webp | 13/15 | 0.73x         | 0.42x       |
+| SSIMULACRA2 85         | graphics | jxl-e3 | webp | 8/12  | 1.01x         | 0.58x       |
+| SSIMULACRA2 85         | photos   | jxl-e7 | webp | 13/15 | 0.70x         | 5.42x       |
+| SSIMULACRA2 85         | graphics | jxl-e7 | webp | 8/12  | 0.83x         | 7.83x       |
+
 ## Per image, at AVIF q50's SSIMULACRA2 (bytes / AVIF's; KB = 1,024 B)
 
 | image                      | width | AVIF KB | AVIF CPU ms | WebP  | JXL e3 | JXL e5 | JXL e7 | JXL e3 CPU ms | JXL e7 CPU ms |
