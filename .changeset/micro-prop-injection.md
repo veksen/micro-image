@@ -1,5 +1,5 @@
 ---
-"@micro-image/image": minor
+"@micro-image/image": patch
 ---
 
 Add an optional `_micro` prop that carries build-time metadata, and export its type as

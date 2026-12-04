@@ -1,5 +1,5 @@
 ---
-"@micro-image/image": minor
+"@micro-image/image": patch
 ---
 
 Emit the blur radius instead of a boolean, and stop overriding a caller's `quality`.

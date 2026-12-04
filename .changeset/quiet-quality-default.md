@@ -1,5 +1,5 @@
 ---
-"@micro-image/image": minor
+"@micro-image/image": patch
 ---
 
 Stop sending `quality=75` to the micro-image proxy when the caller sets no quality.
