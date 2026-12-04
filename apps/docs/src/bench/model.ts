@@ -38,6 +38,11 @@ export const fixtures: Record<Fixture["name"], Fixture> = {
 
 /** Images per page: one eager image in the layout, then a lazy grid below the fold. */
 export const lazyCount = 6;
+/**
+ * The widest a lazy grid cell gets, in CSS px: three columns and two 16px gaps
+ * inside the 1280px container (`.bench-grid` in `src/pages/bench.tsx`).
+ */
+export const lazyMaxWidth = (1280 - 2 * 16) / 3;
 export const imageCount = 1 + lazyCount;
 
 /** One copy per image, so every fetch can be attributed to the image that made it. */
@@ -57,6 +62,11 @@ export interface Layout {
    * Media queries rather than `min()`, which `sizes` is not guaranteed to parse.
    */
   exactSizes: string;
+  /**
+   * The widest the eager box ever gets, in CSS px, for components that take a
+   * display width instead of a `sizes`. Unset when the box spans the viewport.
+   */
+  maxWidth?: number;
 }
 
 export const layouts: Record<LayoutName, Layout> = {
@@ -69,6 +79,7 @@ export const layouts: Record<LayoutName, Layout> = {
     fixture: fixtures.large,
     eagerBox: { width: "min(768px, calc(100vw - 32px))", margin: "0 auto" },
     exactSizes: "(min-width: 800px) 768px, calc(100vw - 32px)",
+    maxWidth: 768,
   },
   grid: {
     fixture: fixtures.large,
@@ -78,11 +89,13 @@ export const layouts: Record<LayoutName, Layout> = {
       margin: "0 16px",
     },
     exactSizes: "(min-width: 1312px) 632px, calc(50vw - 24px)",
+    maxWidth: 632,
   },
   thumb: {
     fixture: fixtures.large,
     eagerBox: { width: "240px" },
     exactSizes: "240px",
+    maxWidth: 240,
   },
   "full-small": {
     fixture: fixtures.small,
@@ -99,6 +112,8 @@ export const strategyNames = [
   "exact",
   "plain-srcset",
   "next-image",
+  "shipped-imgproxy",
+  "unpic",
 ] as const;
 export type StrategyName = (typeof strategyNames)[number];
 
@@ -133,12 +148,42 @@ export interface ImageFetch {
 const fixtureInUrl = /\/bench\/(?:large|small)-(\d+)\.jpg/;
 
 /**
- * Reads a proxy URL (`?image=…&width=`) or a `next/image` URL (`?url=…&w=`)
- * back into the image and width it fetched. Anything else is not an image
- * fetch and returns undefined.
+ * Reads an imgproxy path (`/insecure/w:400/…/<base64url source>.jpg`) into the
+ * source and options it carries, or undefined when the path is not one.
+ */
+function parseImgproxyPath(pathname: string) {
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments[0] !== "insecure" || segments.length < 2) return undefined;
+
+  const options = new Map(
+    segments.slice(1, -1).map((segment) => {
+      const [name, value] = segment.split(":");
+      return [name, value] as const;
+    })
+  );
+  const encoded = segments[segments.length - 1].replace(/\.[a-z0-9]+$/, "");
+  return { source: Buffer.from(encoded, "base64url").toString("utf8"), options };
+}
+
+/**
+ * Reads a proxy URL (`?image=…&width=`), a `next/image` URL (`?url=…&w=`) or an
+ * imgproxy path back into the image and width it fetched. Anything else is not
+ * an image fetch and returns undefined.
  */
 export function parseImageFetch(url: string): ImageFetch | undefined {
   const parsed = new URL(url);
+  const imgproxy = parseImgproxyPath(parsed.pathname);
+  if (imgproxy !== undefined) {
+    const match = fixtureInUrl.exec(imgproxy.source);
+    if (match === null) return undefined;
+    const width = imgproxy.options.get("w");
+    return {
+      index: Number(match[1]),
+      width: width === undefined ? undefined : Number(width),
+      placeholder: imgproxy.options.has("bl"),
+    };
+  }
+
   const source = parsed.searchParams.get("image") ?? parsed.searchParams.get("url");
   const match = source === null ? null : fixtureInUrl.exec(source);
   if (match === null) {

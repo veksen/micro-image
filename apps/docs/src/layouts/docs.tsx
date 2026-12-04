@@ -27,10 +27,11 @@ export default function Layout({ children }: React.PropsWithChildren) {
         <Link href="/">Showcase</Link>
         <Link href="/install">Installation</Link>
         <Link href="/usage">Usage</Link>
+        <Link href="/comparison">Comparison</Link>
         <Link href="/roadmap">Roadmap</Link>
         <Link href="/motivation">Motivation</Link>
       </aside>
-      <main className="flex flex-col grow shrink items-center max-w-[800px] p-4 mx-auto">
+      <main className="flex flex-col grow shrink min-w-0 items-center max-w-[800px] p-4 mx-auto">
         <div className="flex flex-col items-stretch gap-8 w-[100%]">{children}</div>
       </main>
     </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, type ReactElement } from "react";
 import type { GetServerSideProps } from "next";
 import NextImage from "next/image";
 import MicroImage, { ImageCacheProvider } from "@micro-image/image";
+import { Image as UnpicImage } from "@unpic/react/nextjs";
 import {
   type Fixture,
   type Layout,
@@ -11,6 +12,7 @@ import {
   isStrategyName,
   layouts,
   lazyCount,
+  lazyMaxWidth,
   proxyUrl,
   srcSet,
 } from "../bench/model";
@@ -19,7 +21,8 @@ import {
  * One page of the browser benchmark (`apps/docs/bench/run.ts`): an eager image
  * in a layout, then a lazy grid below the fold, marked up the way one strategy
  * would mark it up. It 404s unless the runner set BENCH_ORIGIN and
- * BENCH_PROXY_URL, so the docs site never serves it.
+ * BENCH_PROXY_URL, so the docs site never serves it. The `shipped-imgproxy` row
+ * also needs BENCH_IMGPROXY_URL, an imgproxy the runner does not start.
  */
 
 interface BenchProps {
@@ -29,6 +32,8 @@ interface BenchProps {
   origin: string;
   /** The proxy's /cache endpoint. */
   proxy: string;
+  /** An imgproxy's root URL, for the `shipped-imgproxy` row only. */
+  imgproxy: string | null;
 }
 
 export const getServerSideProps: GetServerSideProps<BenchProps> = async ({ query }) => {
@@ -36,10 +41,13 @@ export const getServerSideProps: GetServerSideProps<BenchProps> = async ({ query
   const origin = process.env.BENCH_ORIGIN;
   const proxy = process.env.BENCH_PROXY_URL;
 
+  const imgproxy = process.env.BENCH_IMGPROXY_URL ?? null;
+
   if (!origin || !proxy || !isStrategyName(strategy) || !isLayoutName(layout)) {
     return { notFound: true };
   }
-  return { props: { strategy, layout: layouts[layout], origin, proxy } };
+  if (strategy === "shipped-imgproxy" && !imgproxy) return { notFound: true };
+  return { props: { strategy, layout: layouts[layout], origin, proxy, imgproxy } };
 };
 
 const imgStyle: React.CSSProperties = { display: "block", width: "100%", height: "auto" };
@@ -97,7 +105,14 @@ function ProxyImg({
   );
 }
 
-function StrategyImage({ strategy, layout, origin, proxy, index }: BenchProps & { index: number }) {
+function StrategyImage({
+  strategy,
+  layout,
+  origin,
+  proxy,
+  imgproxy,
+  index,
+}: BenchProps & { index: number }) {
   const lazy = index > 0;
   const { fixture } = layout;
   const path = fixturePath(fixture, index);
@@ -111,6 +126,39 @@ function StrategyImage({ strategy, layout, origin, proxy, index }: BenchProps & 
         objectFit="cover"
         loading={lazy ? "lazy" : "eager"}
         sizes={strategy === "shipped+sizes" && !lazy ? layout.exactSizes : undefined}
+      />
+    );
+  }
+  if (strategy === "shipped-imgproxy") {
+    return (
+      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={imgproxy ?? ""}>
+        <MicroImage
+          src={`${origin}${path}`}
+          width={fixture.width}
+          height={fixture.height}
+          objectFit="cover"
+          loading={lazy ? "lazy" : "eager"}
+        />
+      </ImageCacheProvider>
+    );
+  }
+  if (strategy === "unpic") {
+    // unpic takes the display width, not the source's, and derives `sizes` from it
+    const props = {
+      src: path,
+      alt: "",
+      priority: !lazy,
+      style: imgStyle,
+    };
+    const maxWidth = lazy ? lazyMaxWidth : layout.maxWidth;
+    return maxWidth === undefined ? (
+      <UnpicImage {...props} layout="fullWidth" aspectRatio={fixture.width / fixture.height} />
+    ) : (
+      <UnpicImage
+        {...props}
+        layout="constrained"
+        width={maxWidth}
+        height={Math.round((maxWidth * fixture.height) / fixture.width)}
       />
     );
   }
