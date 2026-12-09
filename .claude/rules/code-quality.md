@@ -1,5 +1,11 @@
 ---
-globs: "**/*.ts,**/*.tsx,**/*.mts,**/*.js,**/*.jsx,**/*.mjs"
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.mts"
+  - "**/*.js"
+  - "**/*.jsx"
+  - "**/*.mjs"
 ---
 
 # Code Quality Checklist
@@ -16,19 +22,6 @@ Before declaring done, verify:
 - Any dead code, debugging artifacts, or abandoned TODOs?
 - Any unnecessary new dependencies?
 - Could this break existing functionality?
-
-## Scope Discipline
-
-- Only modify files directly related to the task. No drive-by cleanups.
-- Never reformat or adjust whitespace in code you didn't functionally change.
-- Never edit `package-lock.json` directly. It changes only as a side effect of `npm install`
-  when dependencies actually change. A PreToolUse hook blocks writes to it.
-- NEVER delete `package-lock.json` — not to fix an install, not to "regenerate" it. On a
-  lockfile conflict, run `npm install` to resolve it.
-- After making changes, review `git diff` and revert unrelated hunks.
-- `npm run format` runs `oxfmt .` across the whole repo, so it can reformat files you never
-  touched. Check the diff afterwards and revert what isn't yours (`git checkout -- <file>`).
-- Checklist gate: "Does this diff contain ONLY changes related to the stated task?"
 
 ## Rules
 

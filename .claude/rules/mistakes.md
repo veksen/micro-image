@@ -1,7 +1,3 @@
----
-globs: "*"
----
-
 # Mistakes Log
 
 Record mistakes here using `/learn` so they don't happen again. New entries at the top.
