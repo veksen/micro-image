@@ -45,8 +45,8 @@ Follow these in order. Do not skip steps and do not claim a step passed without 
 - **Never revert without asking.** Prefer a forward fix. If a revert genuinely looks right,
   propose it and wait for a yes.
 - **The published surface is an API.** `@micro-image/image` and `@micro-image/utils` ship to
-  npm. Changing their exports, prop names, or URL output is a breaking change and needs a
-  changeset.
+  npm. Changing their exported names, prop shapes, `exports` map, or the URL a provider
+  generates is a breaking change and needs a changeset. Adding an optional prop is not.
 
 ## Architecture invariants
 
