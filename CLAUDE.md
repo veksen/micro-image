@@ -17,22 +17,16 @@ the React component targets React 19. Tests are vitest 4.
 
 `CONTEXT.md` § Toolchain carries the exact pins and the breaking changes behind them.
 
-## Workflow
+## Done
 
-Follow these in order. Do not skip steps and do not claim a step passed without running it.
+Work is done when `/finish` passes: tests, lint, format, typecheck and build green, one
+`/code-review` over the diff, and the branch rebased on `origin/main` with the checks re-run.
+The suite is green on purpose — read `BUGS.md` before touching a failing test, and never
+delete a ledger test to make CI pass.
 
-1. **Research.** Read the existing source before proposing anything. Grep for the pattern
-   already in the repo. Look up unfamiliar APIs rather than recalling them
-   (`.claude/rules/research.md`). Check `.claude/rules/mistakes.md`.
-2. **Plan.** For anything non-trivial, state what changes, which files, the approach, the
-   risks, and the tests. Wait for confirmation before writing code (`/plan`).
-3. **Implement.**
-4. **Test.** `npm run test`. The suite is green on purpose — see `BUGS.md` before touching
-   a failing test, and never delete a ledger test to make CI pass.
-5. **Lint and format.** `npm run lint`, `npm run format`.
-6. **Build.** `npm run build`.
-7. **Self-review.** `/code-review` over the diff. Resolve findings.
-8. **Rebase.** `git fetch origin main && git rebase origin/main`, then re-run 4–6.
+Ask and wait only when a change can't be cheaply undone (a deletion, a push to `main`, a
+release or anything published to npm), is a product call, or goes outside the ask. Otherwise
+state the plan and proceed.
 
 ## Constraints
 

@@ -14,8 +14,7 @@
    library APIs.
 3. Read dependency source when docs are insufficient — especially for bundler plugin hooks,
    AST/parser scope APIs, and image-format edge cases.
-4. Use subagents for deep research to avoid polluting main context.
-5. Summarize findings before implementing.
+4. Hand reading-heavy research to a subagent when its output would flood the main context.
 
 ## Image formats and bytes
 
@@ -39,8 +38,3 @@ units, what was and wasn't checked, and how to reproduce. Start your own folder;
 into another agent's. Large or temporary files go in that folder's `scratch/`, which git
 ignores. Not in `/mnt/project-files`, `.context/`, or a folder outside the repo: those are seen
 by one machine and lost with it.
-
-## Planning
-
-For non-trivial changes (>20 lines, new feature, architectural): write a plan stating what
-files change, the approach, and the risks. Wait for confirmation.
