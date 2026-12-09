@@ -17,12 +17,11 @@
 - Never reformat or adjust whitespace in code you didn't functionally change.
 - Never edit `package-lock.json` directly. It changes only as a side effect of `npm install`
   when dependencies actually change. A PreToolUse hook blocks writes to it.
-- NEVER delete `package-lock.json` — not to fix an install, not to "regenerate" it. On a
+- Never delete `package-lock.json` — not to fix an install, not to "regenerate" it. On a
   lockfile conflict, run `npm install` to resolve it.
 - After making changes, review `git diff` and revert unrelated hunks.
 - `npm run format` runs `oxfmt .` across the whole repo, so it can reformat files you never
   touched. Check the diff afterwards and revert what isn't yours (`git checkout -- <file>`).
-- Checklist gate: "Does this diff contain ONLY changes related to the stated task?"
 
 ## Commit Convention
 
@@ -46,9 +45,9 @@
 ## Concurrent work
 
 More than one agent works this repo at a time, in separate worktrees. Before editing shared
-files — root `package.json`, `turbo.json`, `render.yaml` — check whether another branch is
-already touching them (`git worktree list`, then `git status` in each). Prefer changes that
-do not touch shared files at all.
+files — root `package.json`, `turbo.json`, `render.yaml`, CI workflows — check whether another
+branch is already touching them (`git worktree list`, then `git status` in each). Prefer
+changes that do not touch shared files at all.
 
 ## PR Convention
 
