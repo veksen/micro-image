@@ -4,9 +4,9 @@ An end-to-end responsive image stack: a self-hosted image proxy, a framework-agn
 `<Image>` component, and (planned) a build-time plugin that enriches images statically so
 the component never has to discover anything at runtime.
 
-Read `.claude/vision-digest.md` first — it is injected every session and every decision here
-is judged against it. `VISION.md` carries the full architecture, non-goals, and success
-criteria.
+`.claude/vision-digest.md` is injected every session, and every decision here is judged
+against it. `VISION.md` carries the full architecture, non-goals, and success criteria; read it
+when a change touches them.
 
 ## Stack
 
