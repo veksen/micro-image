@@ -1,7 +1,3 @@
----
-globs: "*"
----
-
 # Research Rules
 
 ## When to Research
