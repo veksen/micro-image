@@ -73,13 +73,3 @@ each area does. Design decisions and trade-offs go here — never in Goal or Wha
 ### Tests
 
 What behavior is covered. State the verification result (suite, lint, build) plainly.
-
-## Completing Work
-
-1. Full test suite passes.
-2. Linter and formatter: zero issues.
-3. Build succeeds.
-4. Self-review performed (`/code-review`).
-5. Rebase: `git fetch origin main && git rebase origin/main`.
-6. After rebase: re-run tests, linter, formatter, build.
-7. Only then declare complete.
