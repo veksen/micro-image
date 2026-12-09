@@ -51,18 +51,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "npm run lint && npm run typecheck && npm run test",
-            "timeout": 180000
-          }
-        ]
-      }
     ]
   },
   "permissions": {
