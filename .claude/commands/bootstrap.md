@@ -10,7 +10,7 @@ the next return costs minutes rather than an afternoon of rediscovery.
 - `GLOSSARY.md` — the domain terms. Use them in issues, tests, and proposals.
 - `CONTEXT.md` — packages, commands, toolchain, known bugs, roadmap.
 - `BUGS.md` — the ledger. Every known defect is pinned by two tests.
-- `docs/adr/` — nine decisions, seven of them still `proposed`.
+- `docs/adr/` — the decisions, most still `proposed`.
 
 ## 2. Check the environment
 
