@@ -16,19 +16,17 @@ Do not claim a step passed without running it. Paste the evidence.
 6. **Self-review:** `/code-review` over the diff. Resolve findings.
 7. **UI checks:** If the diff touches `apps/docs/src`, any `.css`, or what the published
    component renders, run `/design-review` and resolve every `[lint]` and `[axe]` finding.
-8. **React checks:** If the diff touches React components or hooks, run the `react-doctor`
-   skill and fix any new issues.
-9. **Changeset:** If the diff changes `@micro-image/image` or `@micro-image/utils` — exports,
+8. **Changeset:** If the diff changes `@micro-image/image` or `@micro-image/utils` — exports,
    prop names, the `exports` map, or the URL a provider generates — it is a published-API
    change and needs `npm run changeset`. Say so if you decide it doesn't.
-10. **Scope check:** Confirm the diff contains ONLY task-related changes. Revert unrelated
-    hunks, including stray formatter reflows and any `package-lock.json` churn you did not
-    intend.
-11. **Rebase:**
+9. **Scope check:** Confirm the diff contains only task-related changes. Revert unrelated
+   hunks, including stray formatter reflows and any `package-lock.json` churn you did not
+   intend.
+10. **Rebase:**
     - `git fetch origin main && git rebase origin/main`
     - Trivial conflicts: resolve, then re-run checks.
-    - Non-trivial conflicts (contradicting logic, overlapping changes): STOP. Explain and ask
-      for guidance. Do NOT guess. Other agents are working this repo concurrently, so a
-      conflict is likely to be someone else's deliberate change.
-12. **Post-rebase:** Re-run lint, typecheck, test, and build. All must pass.
-13. **Summary:** Report what was done, what tests cover it, and any caveats.
+    - Non-trivial conflicts (contradicting logic, overlapping changes): stop, explain, and ask.
+      Other agents work this repo concurrently, so a conflict is likely someone else's
+      deliberate change.
+11. **Post-rebase:** Re-run lint, typecheck, test, and build. All must pass.
+12. **Summary:** Report what was done, what tests cover it, and any caveats.

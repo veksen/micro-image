@@ -1,9 +1,5 @@
-Start work on an issue, anchored to the vision.
-
-**First, feed the vision.** Read `.claude/vision-digest.md` (the always-on north star). Every
-decision below is judged against the guiding principle and values it names.
-
-Then:
+Start work on an issue, anchored to the vision in `.claude/vision-digest.md` (injected at
+session start).
 
 1. **Fetch the issue.** If `$ARGUMENTS` is an issue number, `gh issue view` it. Restate the
    deliverable and acceptance criteria in one line. If no issue exists, state the task in one
@@ -12,7 +8,7 @@ Then:
    a time. If another worktree is touching the same files, say so before branching.
 3. **Branch from `main`.** `git fetch origin main` then
    `git checkout -b <type>/<short-description>` per `.claude/rules/git-workflow.md` (types:
-   feat/fix/refact/style/docs/tests/chore/build/ci/ui/perf; kebab-case, ≤3–4 words). NEVER
+   feat/fix/refact/style/docs/tests/chore/build/ci/ui/perf; kebab-case, ≤3–4 words). Never
    work on `main`.
 4. **Research.** Read the relevant source, existing patterns, `BUGS.md`, and
    `.claude/rules/mistakes.md`. Don't guess at unfamiliar APIs — look them up
@@ -23,10 +19,8 @@ Then:
      whether it fits the guiding principle or pulls against it (if so, reconsider).
    - **Open decisions:** if the work assumes an answer to one of the proposed ADRs in
      `docs/adr/`, resolve that ADR first rather than deciding it implicitly in code.
-6. **Grill the plan.** Hand the mini plan to `/grill-me` and let it interview you until every
-   open branch of the design is resolved — don't present a plan that hasn't survived the
-   grilling. Skip only for trivial, single-file changes with nothing to stress-test; say so
-   explicitly when you do.
-7. **Wait for confirmation.** Do NOT write code until the grilled plan is approved.
+6. **Proceed or ask.** If the plan leaves design branches open, run `/grill-me` on it. Wait for
+   confirmation only when the change can't be cheaply undone, is a product call, or goes
+   outside the ask; otherwise state the plan and start.
 
 Task: $ARGUMENTS
