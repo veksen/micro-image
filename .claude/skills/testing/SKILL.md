@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use whenever writing, modifying, reviewing, or debugging tests in this repo — Vitest unit tests for the proxy (apps/cache), provider URL builders and React component/hook tests (packages/micro-image-image), or docs-app tests (apps/docs). Load before adding a test file or new cases, before deciding what to stub, and ALWAYS before changing or deleting a failing test — this repo pins every known bug with a paired characterization test and an `it.fails` ledger test, and deleting one to make CI green destroys the bug backlog. Covers the ledger convention, per-package vitest setup, the jsdom opt-in, and the stub helpers.
+description: Use whenever writing, modifying, reviewing, or debugging tests in this repo — Vitest unit tests for the proxy (apps/cache), provider URL builders and React component/hook tests (packages/micro-image-image), or docs-app tests (apps/docs). Load before adding a test file or new cases, before deciding what to stub, and before changing or deleting a failing test — this repo pins every known bug with a paired characterization test and an `it.fails` ledger test, and deleting one to make CI green destroys the bug backlog. Covers the ledger convention, per-package vitest setup, the jsdom opt-in, and the stub helpers.
 ---
 
 # Testing
