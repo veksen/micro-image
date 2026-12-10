@@ -1,0 +1,6 @@
+hero_400       shipped    7473B    41.1ms | aom444 q49    7306B    47.2ms | ravif-s8-8b q67    9261B    85.5ms (2.08x) | ravif-s6-8b q66    8946B   110.5ms (2.69x)
+neom_400       shipped    7530B    40.8ms | aom444 q49    7298B    48.1ms | ravif-s8-8b q66    9091B    84.8ms (2.08x) | ravif-s6-8b q66    8991B   114.3ms (2.80x)
+portrait_400   shipped   15522B    72.9ms | aom444 q49   15173B    82.5ms | ravif-s8-8b q67   20354B   152.0ms (2.09x) | ravif-s6-8b q66   19926B   190.4ms (2.61x)
+hero_1200      shipped   52513B   255.0ms | aom444 q49   51286B   283.6ms | ravif-s8-8b q72   67474B   669.8ms (2.63x) | ravif-s6-8b q72   67052B   853.4ms (3.35x)
+neom_1200      shipped   51813B   246.4ms | aom444 q49   50099B   290.0ms | ravif-s8-8b q71   64493B   687.2ms (2.79x) | ravif-s6-8b q71   63809B   921.4ms (3.74x)
+portrait_1200  shipped  110212B   442.0ms | aom444 q49  106742B   465.6ms | ravif-s8-8b q69  126012B  1109.4ms (2.51x) | ravif-s6-8b q69  125879B  1303.6ms (2.95x)

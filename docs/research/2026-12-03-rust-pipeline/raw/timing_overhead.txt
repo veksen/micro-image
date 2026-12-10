@@ -1,0 +1,3 @@
+hero_400 sharp raw->raw (pipeline overhead, no encode): 0.20 ms
+hero_1200 sharp raw->raw (pipeline overhead, no encode): 0.54 ms
+portrait_1200 sharp raw->raw (pipeline overhead, no encode): 0.98 ms

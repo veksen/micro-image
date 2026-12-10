@@ -1,0 +1,7 @@
+SSIMULACRA2 against a neutral reference (full decode + Lanczos3 on raw pixels). source | width | format | sharp: bytes, SSIMULACRA2 | rust: bytes, SSIMULACRA2 | also: the pre-encode pixels of each engine (PNG output) scored the same way
+neom | 400 | png sharp 176225 B 83.5 | png rust 174953 B 84.9 | jpeg sharp 14394 B 70.8 | jpeg rust 13961 B 70.5 | avif sharp 7530 B 65.7 | avif rust 9440 B 67.8
+neom | 1200 | png sharp 1492989 B 90.3 | png rust 1434490 B 85.9 | jpeg sharp 92711 B 69.2 | jpeg rust 91244 B 68.1 | avif sharp 51813 B 65.3 | avif rust 59998 B 63.5
+hero | 400 | png sharp 170945 B 87.1 | png rust 169184 B 77.9 | jpeg sharp 14370 B 72.1 | jpeg rust 14074 B 67.7 | avif sharp 7473 B 67.0 | avif rust 9653 B 64.5
+hero | 1200 | png sharp 1237196 B 88.9 | png rust 1185978 B 74.5 | jpeg sharp 92390 B 69.8 | jpeg rust 92878 B 64.2 | avif sharp 52513 B 65.3 | avif rust 65277 B 59.3
+portrait | 400 | png sharp 310379 B 88.2 | png rust 310165 B 92.4 | jpeg sharp 28801 B 69.1 | jpeg rust 29186 B 69.6 | avif sharp 15522 B 63.3 | avif rust 21744 B 66.5
+portrait | 1200 | png sharp 1998242 B 100.0 | png rust 1971759 B 93.5 | jpeg sharp 206794 B 82.0 | jpeg rust 211556 B 81.8 | avif sharp 110212 B 66.6 | avif rust 126573 B 66.9

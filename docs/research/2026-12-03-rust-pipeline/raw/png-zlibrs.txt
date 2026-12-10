@@ -1,0 +1,5 @@
+Lossless PNG, adaptive filtering. sharp (libspng + zlib-ng) vs zlib-rs writer; best of 5 CPU
+level 4: bytes +0.1%..+3.1% (median +0.8%), CPU 0.56..0.85x (median 0.70x)  | hero_400 +0.8% 0.65x; hero_1200 +1.5% 0.64x; portrait-alpha_400 +0.8% 0.70x; portrait-alpha_1200 +3.1% 0.56x; fixture_400 +0.1% 0.81x; fixture_1200 +0.8% 0.85x
+level 5: bytes -0.1%..+1.7% (median +0.5%), CPU 0.62..0.87x (median 0.75x)  | hero_400 +0.5% 0.71x; hero_1200 +0.8% 0.71x; portrait-alpha_400 +0.3% 0.75x; portrait-alpha_1200 +1.7% 0.62x; fixture_400 -0.0% 0.80x; fixture_1200 -0.1% 0.87x
+level 6: bytes -0.2%..-0.2% (median -0.2%), CPU 0.79..0.95x (median 0.91x)  | hero_400 -0.2% 0.90x; hero_1200 -0.2% 0.93x; portrait-alpha_400 -0.2% 0.91x; portrait-alpha_1200 -0.2% 0.95x; fixture_400 -0.2% 0.79x; fixture_1200 -0.2% 0.88x
+level 7: bytes -2.2%..-0.9% (median -1.7%), CPU 1.04..1.57x (median 1.41x)  | hero_400 -1.7% 1.41x; hero_1200 -1.8% 1.47x; portrait-alpha_400 -1.6% 1.41x; portrait-alpha_1200 -2.2% 1.57x; fixture_400 -0.9% 1.04x; fixture_1200 -1.8% 1.27x

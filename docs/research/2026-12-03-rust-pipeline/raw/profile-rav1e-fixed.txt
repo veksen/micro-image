@@ -1,0 +1,16 @@
+== rav1e via ravif with the conditions fixed, hero 1200w q72 speed 8 (4701 busy samples)
+   29.1%  entropy coding / rate estimation
+   18.7%  quantize
+   15.2%  intra prediction (plain Rust)
+   14.5%  transforms (aarch64 asm + Rust)
+    7.6%  other rav1e
+    5.6%  loop-filter queue / deblock / cdef
+    5.1%  rd mode search
+    2.6%  memory
+    1.7%  distortion / sse / satd
+-- largest 'other' symbols:
+    5.4%  <deduplicated_symbol>
+    0.8%  rav1e7encoder15write_tx_blocksh::_2ec10::rbench
+    0.7%  rav1e7context10block_unit::_12::get_txb_ctx
+    0.4%  encode_rgb_internal_from_8bit::x_::rbench
+    0.3%  rav1e7context10block_unit::_12::set_coeff_context

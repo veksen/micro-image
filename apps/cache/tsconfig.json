@@ -24,6 +24,7 @@
     "node_modules",
     "dist",
     "benchmark",
+    "native",
     "vitest.config.mts",
     "src/test-helpers.ts",
     "src/**/*.test.ts",

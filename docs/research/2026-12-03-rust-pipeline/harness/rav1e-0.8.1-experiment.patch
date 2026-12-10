@@ -1,0 +1,55 @@
+--- a/src/rate.rs	2006-07-23 22:21:28
++++ b/src/rate.rs	2026-12-03 14:50:41
+@@ -518,8 +518,14 @@
+     ChromaSampling::Cs422 => (x >> 3) + (x >> 4) - (x >> 7), // 0.180
+     ChromaSampling::Cs444 => (x >> 4) + (x >> 5) + (x >> 8), // 0.098
+   };
++  // EXPERIMENT: RAV1E_CHROMA_DELTA shifts both chroma quantizers by that many log2 steps
++  // (positive = coarser chroma).
++  let delta = std::env::var("RAV1E_CHROMA_DELTA")
++    .ok()
++    .and_then(|v| v.parse::<f64>().ok())
++    .map_or(0, |d| (d * (1u64 << 57) as f64) as i64);
+   // blog64(7) - blog64(4); blog64(5) - blog64(4)
+-  (0x19D_5D9F_D501_0B37 - y, 0xA4_D3C2_5E68_DC58 - y)
++  (0x19D_5D9F_D501_0B37 - y + delta, 0xA4_D3C2_5E68_DC58 - y + delta)
+ }
+ 
+ impl QuantizerParameters {
+--- a/src/quantize/mod.rs	2006-07-23 22:21:28
++++ b/src/quantize/mod.rs	2026-12-03 14:58:32
+@@ -263,6 +263,17 @@
+       self.ac_quant.get() as u32 * (if is_intra { 109 } else { 108 }) / 256;
+     self.ac_offset_eob =
+       self.ac_quant.get() as u32 * (if is_intra { 88 } else { 44 }) / 256;
++    // EXPERIMENT: RAV1E_BIAS_SCALE scales the coefficient rounding offsets,
++    // RAV1E_EOB_SCALE the end-of-block offset (lower = more rounding toward zero).
++    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
++    if let Some(k) = env("RAV1E_BIAS_SCALE") {
++      self.dc_offset = (self.dc_offset as f64 * k) as u32;
++      self.ac_offset0 = (self.ac_offset0 as f64 * k) as u32;
++      self.ac_offset1 = (self.ac_offset1 as f64 * k) as u32;
++    }
++    if let Some(k) = env("RAV1E_EOB_SCALE") {
++      self.ac_offset_eob = (self.ac_offset_eob as f64 * k) as u32;
++    }
+   }
+ 
+   #[inline]
+@@ -341,6 +352,16 @@
+     // Rather than zeroing the tail in scan order, assume that qcoeffs is
+     // pre-filled with zeros.
+ 
++    // EXPERIMENT: with scaled rounding offsets the last coefficient past the deadzone can
++    // round to zero, so the end of block is recomputed from what was actually kept.
++    if std::env::var("RAV1E_BIAS_SCALE").is_ok() || std::env::var("RAV1E_EOB_SCALE").is_ok() {
++      return scan
++        .iter()
++        .take(usize::from(eob))
++        .rposition(|&i| qcoeffs[i as usize] != T::cast_from(0))
++        .map_or(0, |n| n as u16 + 1);
++    }
++
+     // Check the eob is correct
+     debug_assert_eq!(
+       usize::from(eob),

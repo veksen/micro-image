@@ -1,0 +1,332 @@
+[
+  {
+    "ref": "hero_400",
+    "shipped": {
+      "bytes": 7473,
+      "ssim2": 68.49,
+      "ba": 3.8584,
+      "bp": 1.5739
+    },
+    "ravif-s8-8b": {
+      "q": 67,
+      "bytes": 9261,
+      "ssim2": 68.803,
+      "ba": 3.8373,
+      "bp": 1.4855,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 66,
+      "bytes": 8946,
+      "ssim2": 68.418,
+      "ba": 3.4223,
+      "bp": 1.4702,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 66,
+      "bytes": 9044,
+      "ssim2": 68.861,
+      "ba": 3.4776,
+      "bp": 1.4827,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero_1200",
+    "shipped": {
+      "bytes": 52513,
+      "ssim2": 65.999,
+      "ba": 4.0271,
+      "bp": 1.4458
+    },
+    "ravif-s8-8b": {
+      "q": 72,
+      "bytes": 67474,
+      "ssim2": 66.249,
+      "ba": 3.4685,
+      "bp": 1.3199,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 72,
+      "bytes": 67052,
+      "ssim2": 66.348,
+      "ba": 3.3649,
+      "bp": 1.3198,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 70,
+      "bytes": 63987,
+      "ssim2": 65.765,
+      "ba": 3.6152,
+      "bp": 1.3662,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_400",
+    "shipped": {
+      "bytes": 7530,
+      "ssim2": 68.007,
+      "ba": 3.7171,
+      "bp": 1.5632
+    },
+    "ravif-s8-8b": {
+      "q": 66,
+      "bytes": 9091,
+      "ssim2": 67.92,
+      "ba": 3.6628,
+      "bp": 1.5099,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 66,
+      "bytes": 8991,
+      "ssim2": 68.467,
+      "ba": 3.2179,
+      "bp": 1.4696,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 64,
+      "bytes": 8656,
+      "ssim2": 67.791,
+      "ba": 3.9351,
+      "bp": 1.563,
+      "matched": true
+    }
+  },
+  {
+    "ref": "neom_1200",
+    "shipped": {
+      "bytes": 51813,
+      "ssim2": 65.556,
+      "ba": 4.2948,
+      "bp": 1.5243
+    },
+    "ravif-s8-8b": {
+      "q": 71,
+      "bytes": 64493,
+      "ssim2": 65.236,
+      "ba": 3.3365,
+      "bp": 1.3739,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 71,
+      "bytes": 63809,
+      "ssim2": 65.337,
+      "ba": 3.1344,
+      "bp": 1.3655,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 70,
+      "bytes": 63857,
+      "ssim2": 65.586,
+      "ba": 3.6623,
+      "bp": 1.384,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_400",
+    "shipped": {
+      "bytes": 15522,
+      "ssim2": 64.631,
+      "ba": 4.3213,
+      "bp": 1.6308
+    },
+    "ravif-s8-8b": {
+      "q": 67,
+      "bytes": 20354,
+      "ssim2": 64.883,
+      "ba": 3.6182,
+      "bp": 1.4578,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 66,
+      "bytes": 19926,
+      "ssim2": 64.681,
+      "ba": 3.8027,
+      "bp": 1.483,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 65,
+      "bytes": 19779,
+      "ssim2": 64.846,
+      "ba": 3.1788,
+      "bp": 1.4718,
+      "matched": true
+    }
+  },
+  {
+    "ref": "portrait_1200",
+    "shipped": {
+      "bytes": 110212,
+      "ssim2": 66.567,
+      "ba": 4.0467,
+      "bp": 1.3833
+    },
+    "ravif-s8-8b": {
+      "q": 69,
+      "bytes": 126012,
+      "ssim2": 66.766,
+      "ba": 3.1712,
+      "bp": 1.2402,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 69,
+      "bytes": 125879,
+      "ssim2": 66.758,
+      "ba": 3.179,
+      "bp": 1.2422,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 68,
+      "bytes": 125020,
+      "ssim2": 67.022,
+      "ba": 3.2408,
+      "bp": 1.259,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_400",
+    "shipped": {
+      "bytes": 4147,
+      "ssim2": 78.575,
+      "ba": 2.8708,
+      "bp": 1.2849
+    },
+    "ravif-s8-8b": {
+      "q": 64,
+      "bytes": 6970,
+      "ssim2": 78.824,
+      "ba": 2.8134,
+      "bp": 1.2213,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 64,
+      "bytes": 6962,
+      "ssim2": 78.981,
+      "ba": 2.9616,
+      "bp": 1.2304,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 64,
+      "bytes": 6973,
+      "ssim2": 79.055,
+      "ba": 2.7155,
+      "bp": 1.2345,
+      "matched": true
+    }
+  },
+  {
+    "ref": "fixture_1200",
+    "shipped": {
+      "bytes": 27740,
+      "ssim2": 70.115,
+      "ba": 3.4243,
+      "bp": 1.2981
+    },
+    "ravif-s8-8b": {
+      "q": 70,
+      "bytes": 35658,
+      "ssim2": 70.105,
+      "ba": 3.8367,
+      "bp": 1.36,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 70,
+      "bytes": 35446,
+      "ssim2": 70.268,
+      "ba": 3.6299,
+      "bp": 1.3518,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 67,
+      "bytes": 32210,
+      "ssim2": 69.803,
+      "ba": 3.3728,
+      "bp": 1.3769,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_400",
+    "shipped": {
+      "bytes": 7492,
+      "ssim2": 68.825,
+      "ba": 3.9649,
+      "bp": 1.5822
+    },
+    "ravif-s8-8b": {
+      "q": 67,
+      "bytes": 9192,
+      "ssim2": 68.731,
+      "ba": 3.3136,
+      "bp": 1.4652,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 68,
+      "bytes": 9312,
+      "ssim2": 69.482,
+      "ba": 3.2876,
+      "bp": 1.4269,
+      "matched": false
+    },
+    "ravif-s8-10b": {
+      "q": 67,
+      "bytes": 9110,
+      "ssim2": 69.243,
+      "ba": 3.2683,
+      "bp": 1.4661,
+      "matched": true
+    }
+  },
+  {
+    "ref": "hero-p3_1200",
+    "shipped": {
+      "bytes": 52874,
+      "ssim2": 65.95,
+      "ba": 3.9915,
+      "bp": 1.4489
+    },
+    "ravif-s8-8b": {
+      "q": 72,
+      "bytes": 67982,
+      "ssim2": 65.868,
+      "ba": 3.2316,
+      "bp": 1.3275,
+      "matched": true
+    },
+    "ravif-s6-8b": {
+      "q": 73,
+      "bytes": 68750,
+      "ssim2": 66.396,
+      "ba": 2.9873,
+      "bp": 1.31,
+      "matched": true
+    },
+    "ravif-s8-10b": {
+      "q": 70,
+      "bytes": 64349,
+      "ssim2": 65.626,
+      "ba": 3.5405,
+      "bp": 1.3635,
+      "matched": true
+    }
+  }
+]

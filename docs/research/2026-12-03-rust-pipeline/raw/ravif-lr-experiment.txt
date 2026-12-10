@@ -1,0 +1,16 @@
+ravif speed 8, 8-bit, matched to shipped sharp AVIF on SSIMULACRA2 (±0.5); CPU best of 3 at that quality
+ref             shipped |                       base |                     lr-off |                lr-cdef-off |                      fixed
+hero_400          7473B |     q67    9261B    86.9ms |     q67    9204B    62.8ms |     q67    9189B    59.5ms |     q67    9189B    56.9ms
+hero_1200        52513B |     q72   67474B   651.0ms |     q72   66872B   449.5ms |     q72   66817B   432.4ms |     q72   66817B   411.2ms
+neom_400          7530B |     q66    9091B    83.8ms |     q66    9041B    60.8ms |     q66    9039B    59.5ms |     q66    9039B    56.1ms
+neom_1200        51813B |     q71   64493B   666.4ms |     q71   63937B   456.4ms |     q71   63935B   439.7ms |     q71   63935B   420.6ms
+portrait_400     15522B |     q67   20354B   150.8ms |     q67   20197B   109.1ms |     q67   20195B   106.1ms |     q66   19896B   101.4ms
+portrait_1200   110212B |     q69  126012B  1095.1ms |     q69  125672B   750.2ms |     q69  125641B   702.3ms |     q69  125641B   664.2ms
+fixture_400       4147B |     q64    6970B    92.3ms |     q64    6922B    64.5ms |     q64    6920B    63.8ms |     q64    6920B    60.0ms
+fixture_1200     27740B |     q70   35658B   638.1ms |     q70   35431B   457.8ms |     q70   35429B   435.2ms |     q70   35429B   419.2ms
+hero-p3_400       7492B |     q67    9192B    84.5ms |     q67    9127B    60.7ms |     q67    9125B    60.0ms |     q67    9125B    57.1ms
+hero-p3_1200     52874B |     q72   67982B   648.5ms |     q72   67416B   447.8ms |     q73   68848B   433.4ms |     q72   67414B   410.6ms
+base         bytes vs shipped median +28.5% [+14.3%, +68.1%]  CPU vs base median 1.00x [1.00, 1.00]  butteraugli-3n vs shipped median -7.4%
+lr-off       bytes vs shipped median +27.3% [+14.0%, +66.9%]  CPU vs base median 0.72x [0.68, 0.73]  butteraugli-3n vs shipped median -6.8%
+lr-cdef-off  bytes vs shipped median +27.2% [+14.0%, +66.9%]  CPU vs base median 0.68x [0.64, 0.71]  butteraugli-3n vs shipped median -4.2%
+fixed        bytes vs shipped median +27.2% [+14.0%, +66.9%]  CPU vs base median 0.65x [0.61, 0.68]  butteraugli-3n vs shipped median -3.3%

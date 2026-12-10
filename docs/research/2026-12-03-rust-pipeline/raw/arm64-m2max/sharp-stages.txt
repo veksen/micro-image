@@ -1,0 +1,24 @@
+neom 400w sharp decode+resize 400x299 149.7 155.4
+neom 400w sharp encode avif 7530 50.2 52.8
+neom 400w sharp encode jpeg 14394 6.8 7.0
+neom 400w sharp encode png 176225 10.8 10.9
+neom 1200w sharp decode+resize 1200x899 187.7 221.3
+neom 1200w sharp encode avif 51813 300.4 316.6
+neom 1200w sharp encode jpeg 92711 45.8 46.9
+neom 1200w sharp encode png 1492989 90.7 95.7
+hero 400w sharp decode+resize 400x299 23.9 26.5
+hero 400w sharp encode avif 7473 51.4 52.4
+hero 400w sharp encode jpeg 14370 7.3 8.0
+hero 400w sharp encode png 170945 10.6 10.8
+hero 1200w sharp decode+resize 1200x899 38.4 40.6
+hero 1200w sharp encode avif 52513 291.5 296.7
+hero 1200w sharp encode jpeg 92390 44.5 45.2
+hero 1200w sharp encode png 1237196 71.9 73.7
+portrait 400w sharp decode+resize 400x533 13.0 12.9
+portrait 400w sharp encode avif 15522 86.6 89.4
+portrait 400w sharp encode jpeg 28801 12.9 12.7
+portrait 400w sharp encode png 310379 15.9 17.9
+portrait 1200w sharp decode+resize 1200x1600 13.8 14.6
+portrait 1200w sharp encode avif 110212 538.6 573.9
+portrait 1200w sharp encode jpeg 206794 86.7 89.0
+portrait 1200w sharp encode png 1998242 132.1 141.9

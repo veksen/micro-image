@@ -1,0 +1,6 @@
+corrected ravif, 4:2:0, 8-bit; matched to shipped AVIF on SSIMULACRA2 (±0.5); CPU best of 3 on arm64 (shipped targets identical across variants)
+c420s8   bytes vs shipped median +22.8%  vs 4:2:0 speed 8  +0.0% [+0.0%,+0.0%]  CPU vs 4:2:0 speed 8 1.00x [1.00,1.00]  unmatched 0/10
+finedir  bytes vs shipped median +22.8%  vs 4:2:0 speed 8  -0.9% [-4.8%,+2.0%]  CPU vs 4:2:0 speed 8 1.44x [1.14,1.50]  unmatched 0/10
+complex  bytes vs shipped median +21.2%  vs 4:2:0 speed 8  -0.9% [-5.1%,-0.5%]  CPU vs 4:2:0 speed 8 1.82x [1.64,1.87]  unmatched 0/10
+s7       bytes vs shipped median +22.8%  vs 4:2:0 speed 8  +0.0% [+0.0%,+0.0%]  CPU vs 4:2:0 speed 8 1.00x [0.87,1.02]  unmatched 0/10
+s6       bytes vs shipped median +22.8%  vs 4:2:0 speed 8  -1.0% [-6.3%,+2.0%]  CPU vs 4:2:0 speed 8 1.46x [1.15,1.54]  unmatched 0/10

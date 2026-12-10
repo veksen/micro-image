@@ -1,0 +1,34 @@
+[package]
+name = "rbench"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+butteraugli = "0.9.3"
+crc32fast = "1.5.6"
+fast_image_resize = "6.2.0"
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+gif = "0.14.2"
+image-webp = "0.2.5"
+imgref = "1.12.3"
+jpeg-decoder = { version = "0.3.2", default-features = false }
+libblur = "0.24.0"
+libc = "0.2.191"
+moxcms = "0.9.2"
+mozjpeg-rs = "0.9.2"
+png = "0.18.1"
+ravif = "0.13.0"
+rgb = "0.8.53"
+ssimulacra2 = "0.5.1"
+zenwebp = "0.4.6"
+zune-core = "0.5"
+zune-jpeg = "0.5.15"
+
+[features]
+# `rbench stages`: times the prototype copied by sync-proto.py; build against the vendored ravif.
+proto = []
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
