@@ -14,6 +14,12 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-image`    | `@micro-image/image`    | The React `<Image>` + `ImageCacheProvider`.              | **yes**   |
 | `packages/micro-image-utils`    | `@micro-image/utils`    | Shared React utilities.                                  | **yes**   |
 | `packages/micro-image-tsconfig` | `@micro-image/tsconfig` | Shared tsconfigs.                                        | no        |
+| `packages/micro-image-flutter`  | `micro_image` (pub)     | Flutter `MicroImage` widget. Not an npm workspace.       | no        |
+
+The Flutter package has no `package.json`, so npm, turbo and changesets skip it. Its own
+workflow (`.github/workflows/flutter.yml`) runs `dart format`, `flutter analyze` and
+`flutter test`. It shares no code with the TypeScript packages: `packages/micro-image-image/src/vectors.json`
+pins its URL grammar and width ladder to theirs (ADR `0012`).
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
 needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.

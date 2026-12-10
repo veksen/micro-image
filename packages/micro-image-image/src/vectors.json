@@ -1,0 +1,132 @@
+{
+  "description": "Expected outputs of the micro-image URL grammar and the srcset width ladder. Generated from the TypeScript implementation; the TypeScript and Flutter test suites both assert against this file.",
+  "url": [
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/hero.jpg"
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fhero.jpg"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/hero.jpg",
+        "width": 1200,
+        "format": "webp"
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fhero.jpg&width=1200&format=webp"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/hero.jpg",
+        "width": 600,
+        "format": "webp",
+        "quality": 75
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fhero.jpg&width=600&format=webp&quality=75"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/hero.jpg",
+        "width": 500,
+        "blur": 5
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fhero.jpg&width=500&blur=5"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/hero.jpg",
+        "blur": 0
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fhero.jpg&blur=0"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/a photo+1%.jpg?v=1&size=large#top",
+        "width": 100
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fa%20photo%2B1%25.jpg%3Fv%3D1%26size%3Dlarge%23top&width=100"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/it's (fine)!*~.jpg",
+        "format": "original"
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fit's%20(fine)!*~.jpg&format=original"
+    },
+    {
+      "options": {
+        "url": "https://img.example.com/cache",
+        "src": "https://example.com/café/ü/😀.jpg",
+        "width": 1900,
+        "quality": 50
+      },
+      "expected": "https://img.example.com/cache?image=https%3A%2F%2Fexample.com%2Fcaf%C3%A9%2F%C3%BC%2F%F0%9F%98%80.jpg&width=1900&quality=50"
+    },
+    {
+      "options": {
+        "url": "http://localhost:4000/cache",
+        "src": "/relative/path.png",
+        "width": 300,
+        "format": "avif"
+      },
+      "expected": "http://localhost:4000/cache?image=%2Frelative%2Fpath.png&width=300&format=avif"
+    }
+  ],
+  "ladder": [
+    {
+      "intrinsicWidth": null,
+      "widths": [
+        100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700,
+        1800, 1900
+      ]
+    },
+    {
+      "intrinsicWidth": 50,
+      "widths": [50]
+    },
+    {
+      "intrinsicWidth": 100,
+      "widths": [100]
+    },
+    {
+      "intrinsicWidth": 150,
+      "widths": [100, 150]
+    },
+    {
+      "intrinsicWidth": 1499,
+      "widths": [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1499]
+    },
+    {
+      "intrinsicWidth": 1500,
+      "widths": [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500]
+    },
+    {
+      "intrinsicWidth": 1900,
+      "widths": [
+        100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700,
+        1800, 1900
+      ]
+    },
+    {
+      "intrinsicWidth": 1901,
+      "widths": [
+        100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700,
+        1800, 1900
+      ]
+    },
+    {
+      "intrinsicWidth": 5272,
+      "widths": [
+        100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700,
+        1800, 1900
+      ]
+    }
+  ]
+}

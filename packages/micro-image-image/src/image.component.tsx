@@ -19,8 +19,11 @@ const ladderCeiling = 1900;
 /**
  * Candidate widths, closed by the intrinsic width when it is known. A wider
  * candidate adds no pixels, only another encode and cache entry in the proxy.
+ *
+ * Exported for `vectors.test.ts`, which pins it against the Flutter package.
+ * `index.tsx` does not re-export it, so it is not public API.
  */
-const ladderWidths = (intrinsicWidth: number | undefined) => {
+export const ladderWidths = (intrinsicWidth: number | undefined) => {
   const top = Math.min(intrinsicWidth ?? ladderCeiling, ladderCeiling);
   const widths: number[] = [];
   for (let width = ladderStep; width < top; width += ladderStep) widths.push(width);
