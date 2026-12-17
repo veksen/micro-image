@@ -1,5 +1,5 @@
 ---
-"@micro-image/image": minor
+"@micro-image/image": patch
 ---
 
 Generate ipx URLs that ipx actually accepts.

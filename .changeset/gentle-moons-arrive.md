@@ -1,5 +1,5 @@
 ---
-"@micro-image/image": minor
+"@micro-image/image": patch
 ---
 
 Ship `srcset` and `sizes` in the server-rendered HTML wherever the slot is known before layout,

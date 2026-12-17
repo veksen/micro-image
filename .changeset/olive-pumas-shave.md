@@ -1,6 +1,6 @@
 ---
-"@micro-image/image": minor
-"@micro-image/utils": minor
+"@micro-image/image": patch
+"@micro-image/utils": patch
 ---
 
 Build with tsdown and publish as a dual ESM/CJS package with an `exports` map.
