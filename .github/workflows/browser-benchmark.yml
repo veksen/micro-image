@@ -39,7 +39,7 @@ jobs:
     # Pinned, not ubuntu-latest: playwright-core 1.56.1 can't install Chromium on
     # ubuntu 26.04, and a fixed image keeps the system libraries Chromium renders
     # with from moving under the comparison.
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64, homelab]
     steps:
       # The PR side is the merge commit, and the base side is its first parent,
       # so the difference between them is exactly what merging would change.
